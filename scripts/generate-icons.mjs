@@ -95,8 +95,7 @@ function squareSvg(logoSvg) {
  */
 function monochromeSvg(logoSvg) {
   const rook = /<g id="rook"[\s\S]*?<\/g>/.exec(logoSvg)?.[0];
-  if (!rook)
-    throw new Error('logo.svg: the rook group (id="rook") was not found');
+  if (!rook) throw new Error('logo.svg: the rook group (id="rook") was not found');
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
   <g transform="translate(64 64) scale(0.75)">${rook}</g>
 </svg>`;
