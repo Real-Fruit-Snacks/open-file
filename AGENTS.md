@@ -3,15 +3,18 @@
 This repository is part of **Real-Fruit-Snacks** (**RFS**) and follows the **Cyclorama Dawn — Steel & Beacon Orange** brand system (`Real-Fruit-Snacks/rfs-brand` v2.3.2).
 
 ## Brand Skill & Machine-Readable References
+
 - **Installable Agent Skill:** `npx skills add Real-Fruit-Snacks/rfs-brand` (`skills/rfs-brand/SKILL.md` with 6 progressive-disclosure `references/`, `assets/starter-page.html`, and standalone `scripts/verify-brand.py`).
 - **Live Index & Rules:** https://real-fruit-snacks.github.io/rfs-brand/llms.txt · `rfs-brand/brand/BRAND-RULES.md` · https://real-fruit-snacks.github.io/rfs-brand/
 
 ## Core Commitments
+
 1. **Local-first by default:** Operate directly on the user's machine with zero accounts, zero telemetry, and zero third-party CDN calls.
 2. **Plain, specific, honest voice:** No emoji, no hype copy, no exclamation marks in headings or descriptions.
 3. **Verifiable outputs:** Every command and UI state displays plain inputs, outputs, and explicit status words (`[ok]`, `[!]`, `[x]`, `[i]`).
 
 ## Brand & UI Rules (Summary of `rfs-brand/brand/BRAND-RULES.md`)
+
 - **Theme & Motion:** Dark mode (`#050507`, `LX 263`) is the explicit default on every page (`<meta name="color-scheme" content="dark">`); Light (`#F5F7F9`, `LX 512`) is an opt-in toggle. Keep browser animations, `--rfs-ease-detent` mechanical detents, and View Transitions enabled by default.
 - **Palette:** Glacial Steel `#1F547A` + Maritime Beacon Orange `#F06E2B`. Always interpolate gradients in Cartesian `in oklab` (never polar `in oklch`).
 - **Typography:** Self-hosted `Big Shoulders Stencil` (display), `Albert Sans` (UI/prose), `Azeret Mono` (code/CLI).
