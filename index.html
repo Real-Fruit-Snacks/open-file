@@ -4,6 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>%SITE_NAME% — %SITE_TAGLINE%</title>
+    <link rel="canonical" href="%SITE_URL%" />
     <meta name="description" content="%SITE_DESCRIPTION%" />
     <!-- Matte Dark (LX 263) is the explicit default; the inline script below applies
          the saved scheme before first paint and the app keeps it current afterwards. -->
@@ -74,6 +75,32 @@
     <meta name="twitter:title" content="%SITE_NAME% — %SITE_TAGLINE%" />
     <meta name="twitter:description" content="%SITE_DESCRIPTION%" />
     <meta name="twitter:image" content="%SITE_URL%icons/icon-512.png" />
+    <!-- rfs:jsonld -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "SoftwareApplication",
+        "name": "open-file",
+        "description": "Learn and play chess in your browser, offline",
+        "url": "https://real-fruit-snacks.github.io/open-file/",
+        "sameAs": "https://github.com/Real-Fruit-Snacks/open-file",
+        "applicationCategory": "GameApplication",
+        "operatingSystem": "Any (web browser)",
+        "license": "https://www.gnu.org/licenses/gpl-3.0.html",
+        "isAccessibleForFree": true,
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        },
+        "author": {
+          "@type": "Person",
+          "name": "Real-Fruit-Snacks",
+          "url": "https://github.com/Real-Fruit-Snacks"
+        }
+      }
+    </script>
+    <!-- /rfs:jsonld -->
   </head>
   <body>
     <noscript>

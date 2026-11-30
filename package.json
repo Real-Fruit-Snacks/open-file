@@ -2,7 +2,7 @@
   "name": "open-file",
   "version": "0.32.3",
   "private": true,
-  "description": "Learn, practise and solve chess puzzles at any level — a fully static, installable web app built for GitHub Pages.",
+  "description": "Learn and play chess in your browser, offline",
   "license": "GPL-3.0-or-later",
   "type": "module",
   "engines": {
