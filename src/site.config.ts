@@ -13,8 +13,7 @@ export const siteConfig = {
   /** The one tagline: the <title>, the social cards and the home page all use it. */
   tagline: 'Learn, practise and solve at any level',
   description:
-    'A free, open-source chess trainer that runs entirely in your browser: interactive lessons, ' +
-    'rating-aware puzzles, games against a scalable engine and a full analysis board. Works offline.',
+    'Learn and play chess in your browser, offline. Interactive lessons, rated puzzles, games against Stockfish, and a full analysis board. Free and open source.',
   /** Where the app is published; absolute social-card URLs are built from it. */
   siteUrl: 'https://real-fruit-snacks.github.io/open-file/',
   /** Public repository. Used for "Edit this lesson", bug reports and the footer link. */

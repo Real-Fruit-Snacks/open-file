@@ -23,6 +23,7 @@ git clone https://github.com/Real-Fruit-Snacks/open-file.git && cd open-file && 
 - [Complete Feature Reference](docs/FEATURES.md)
 - [Architecture](docs/ARCHITECTURE.md) · [Deployment](docs/DEPLOYMENT.md) · [Content Guide](docs/CONTENT_GUIDE.md)
 - [Contributing](CONTRIBUTING.md) · [Third-Party Notices](THIRD_PARTY_NOTICES.md)
+- [Issues](https://github.com/Real-Fruit-Snacks/open-file/issues): questions and bug reports
 
 ## License
 
