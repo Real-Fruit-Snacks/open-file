@@ -166,6 +166,9 @@
 }
 
 @media (pointer: coarse) {
+  .shell__brand {
+    min-height: 44px;
+  }
   .shell__iconbtn {
     width: 44px;
     height: 44px;
