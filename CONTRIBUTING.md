@@ -65,7 +65,7 @@ them locally, install them (`npx playwright install --with-deps firefox webkit`)
   Markdown changes on `main` and once a month.
 - **Deploy** runs only after CI has passed on `main`, and builds exactly the commit CI tested.
 - **Release** runs on a version tag: it builds the offline copy from the tag, tries it as CI does
-  and attaches it to a draft of the GitHub release; then the _Dev kit_ workflow builds the
+  and leaves any published release intact. For a fresh tag it prepares a draft, then _Dev kit_ builds the
   [dev kit](#developing-offline) from the tag and tries it offline, attaches it and publishes the
   release (see [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md#releases)).
 - **Dev kit** (`.github/workflows/dev-kit.yml`, on demand and from _Release_): on Windows, builds the

@@ -290,6 +290,18 @@ jobs:
         env:
           CI: 'true'
 
+      - name: Keep the tested offline copy for the maintainer
+        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: offline-copy
+          path: |
+            release/open-file-*-offline.zip
+            release/SHA256SUMS.txt
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 3
+
       - name: Upload Playwright report
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7

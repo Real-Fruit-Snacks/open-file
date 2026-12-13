@@ -57,17 +57,20 @@ the new version at the visitor's next in-app navigation.
 
 ### Releases
 
-Bump `version` in `package.json` and add the version's `CHANGELOG.md` section, then push a matching
-tag (`git tag v0.12.0 && git push origin v0.12.0`). The **Release** workflow refuses a tag that does
-not match `package.json`. Otherwise it builds the [offline copy](#the-offline-copy) from the tag,
-unzips it and tries it in a browser with its own launcher, and drafts a GitHub release for the
-tag: that section as the notes, a link to the live app (the `siteUrl` in `src/site.config.ts`), and
-`open-file-<version>-offline.zip` attached. Then, on Windows, it builds the
-[dev kit](../CONTRIBUTING.md#developing-offline) from the tag and tries it with the network cut
-off (`.github/workflows/dev-kit.yml`); only then does `open-file-<version>-dev-windows-x64.zip`
-join the release, with `SHA256SUMS.txt` holding the checksums of both, and the release is
-published. A release that failed can be published again from the **Actions** tab
-(_Release → Run workflow_, with the tag), from the tag's own code.
+Bump `version` in `package.json` and `package-lock.json`. Add a matching `CHANGELOG.md`
+section and run `node scripts/release-notes.mjs --check v0.33.0` with the new tag to review the notes.
+
+To publish under your own GitHub account, wait for **CI** on main and run **Dev kit** on
+that same commit. Download the `offline-copy` and `windows-dev-kit` artifacts. Each contains
+a tested ZIP and its checksum. Verify both ZIPs, combine their checksum lines in a single
+`SHA256SUMS.txt` and publish the two ZIPs and that file with the release notes. Target the
+tested commit with the tag `v<version>`. The **Release** workflow preserves published files.
+
+Pushing a new version tag on its own still starts an automated release. The workflow
+checks the tag against `package.json`, tries the [offline copy](#the-offline-copy) with its
+launcher, then drafts a release. The Windows job extracts the
+[dev kit](../CONTRIBUTING.md#developing-offline), builds and tests it offline, then attaches
+it and publishes the release. To retry an unfinished release, run **Release** with its tag.
 
 When a release changes how the app looks, refresh the README's pictures before tagging it: run
 `npm run build && npm run preview`, then `npm run readme:screenshots` and `npm run readme:art` in

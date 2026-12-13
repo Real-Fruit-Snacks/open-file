@@ -93,8 +93,19 @@ describe('the highlights', () => {
     }
   });
 
+  it('links returning players to their board, the optional lobby and puzzles in 0.33', () => {
+    const latest = unseenRelease('0.33.0', '0.32.3');
+    expect(latest?.version).toBe('0.33.0');
+    expect(latest?.highlights.map((h) => h.to)).toEqual([
+      '/settings#appearance',
+      '/play',
+      '/puzzles',
+    ]);
+    expect(unseenRelease('0.33.0', '0.33.0')).toBeNull();
+  });
+
   it('give 0.32 the new look, and keep 0.31 its new name', () => {
-    const release = RELEASES[0];
+    const release = RELEASES.find((r) => r.version === '0.32.0');
     expect(release?.version).toBe('0.32.0');
     expect(release?.highlights.map((h) => h.title)).toEqual([
       'A new look',

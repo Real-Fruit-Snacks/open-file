@@ -143,6 +143,18 @@ jobs:
           path: ${{ env.KIT }}\playwright-report\
           retention-days: 3
 
+      - name: Keep the tested kit for the maintainer
+        if: env.RELEASE == ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: windows-dev-kit
+          path: |
+            release/open-file-*-dev-windows-x64.zip
+            release/SHA256SUMS.txt
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 3
+
       # The draft the Release workflow made gets the kit and the checksums of both, and is published.
       - name: Attach the kit and publish the release
         if: env.RELEASE != ''

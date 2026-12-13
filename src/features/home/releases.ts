@@ -37,19 +37,43 @@ export interface Release {
 /** Newest first. */
 export const RELEASES: readonly Release[] = [
   {
+    version: '0.33.0',
+    date: '2026-12-13',
+    highlights: [
+      {
+        icon: 'palette',
+        title: 'A clearer board',
+        text: 'New players start on the blue Ice board, and you can keep your favourite board in either theme.',
+        to: '/settings#appearance',
+      },
+      {
+        icon: 'people',
+        title: 'Choose when to connect',
+        text: 'Play locally, or choose Connect to lobby when you want to find another player.',
+        to: '/play',
+      },
+      {
+        icon: 'knight',
+        title: 'More room for puzzles',
+        text: 'Choose a puzzle level on your phone without scrolling sideways.',
+        to: '/puzzles',
+      },
+    ],
+  },
+  {
     version: '0.32.0',
     date: '2026-10-26',
     highlights: [
       {
         icon: 'palette',
         title: 'A new look',
-        text: 'IBM Plex type, warmer colours, and one Ember button on each screen for what to do next.',
+        text: 'This release introduced IBM Plex type and a single accent colour for the main action.',
         to: '/settings',
       },
       {
         icon: 'moon',
         title: 'Nightshift and Dayshift',
-        text: 'The two colour schemes: Nightshift, dark, unless your device asks for light; Dayshift, light.',
+        text: 'This release added two colour schemes and a setting to follow your device.',
         to: '/settings',
       },
     ],
