@@ -166,6 +166,7 @@ test.describe('game import', () => {
       .getByRole('radiogroup', { name: 'Import source' })
       .getByRole('radio', { name: 'chess.com' })
       .click();
+    await expect(page.getByText(/Open File is not affiliated with Chess\.com/)).toBeVisible();
     await page.getByLabel('chess.com username').fill('dave');
     await page.getByRole('button', { name: 'Fetch recent games' }).click();
     const games = page.getByRole('list', { name: 'Games to import' }).getByRole('listitem');

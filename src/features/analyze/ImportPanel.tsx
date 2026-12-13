@@ -253,9 +253,9 @@ export function ImportPanel({ onLoadFen, onLoadPgn, onDone }: ImportPanelProps) 
 
       {source !== 'paste' ? (
         <p className="small muted" style={{ margin: 0 }}>
-          Fetches your last 30 games straight from{' '}
-          {source === 'lichess' ? 'lichess.org' : 'chess.com'} (needs a connection). Nothing is
-          uploaded anywhere.
+          Open File requests up to 30 games from {source === 'lichess' ? 'Lichess' : 'Chess.com'}{' '}
+          using this username.
+          {source === 'chesscom' && ' Open File is not affiliated with Chess.com.'}
         </p>
       ) : null}
 

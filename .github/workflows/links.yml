@@ -21,6 +21,19 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
+      # Chess.com sometimes returns 403 to automated readers. Check this single
+      # Help Center URL separately so 403 still fails everywhere else.
+      - name: Check the Chess.com PubAPI reference
+        run: |
+          url='https://support.chess.com/en/articles/9650547-what-is-the-pubapi-and-how-do-i-use-it'
+          grep -Fq "$url" THIRD_PARTY_NOTICES.md
+          status=$(curl -sSL -o /dev/null --max-time 30 --retry 3 -w '%{http_code}' "$url")
+          case "$status" in
+            200) echo "[ok] Chess.com reference available." ;;
+            403) echo "::warning::Chess.com declined the automated check. Verify the PubAPI reference in a browser." ;;
+            *) echo "[x] HTTP $status for $url" >&2; exit 1 ;;
+          esac
+
       # Lichess's profile pages answer link checkers with 403, and gnu.org times out on requests
       # from GitHub's runners; the localhost and example addresses in the setup guides are not
       # meant to resolve.
@@ -30,6 +43,7 @@ jobs:
             --no-progress --max-retries 4 --retry-wait-time 10 --timeout 30
             --accept 200,206,429
             --exclude-all-private
+            --exclude '^https://support\.chess\.com/en/articles/9650547-what-is-the-pubapi-and-how-do-i-use-it$'
             --exclude '^https://lichess\.org/@/'
             --exclude '^https://www\.gnu\.org/'
             --exclude 'example\.com|your-subdomain|(user|you)\.github\.io'
