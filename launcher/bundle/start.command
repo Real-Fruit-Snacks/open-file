@@ -1,12 +1,20 @@
 #!/bin/sh
 # Open File for macOS: double-click this file to start it (see README.txt).
 here=$(cd "$(dirname "$0")" && pwd) || exit 1
-# A downloaded folder is quarantined, and macOS would stop the launcher inside it
-# even once this script has been allowed to run: lift the flag from this folder.
-xattr -dr com.apple.quarantine "$here" 2>/dev/null
 case $(uname -m) in
   arm64) launcher="$here/bin/open-file-macos-arm64" ;;
-  *) launcher="$here/bin/open-file-macos-x64" ;;
+  x86_64) launcher="$here/bin/open-file-macos-x64" ;;
+  *)
+    echo "[x] Open File supports Apple silicon and Intel Macs. See README.txt." >&2
+    exit 1
+    ;;
 esac
-[ -x "$launcher" ] || chmod +x "$launcher" 2>/dev/null
+if [ ! -f "$launcher" ]; then
+  echo "[x] Missing $(basename "$launcher"). Extract the entire ZIP and try again." >&2
+  exit 1
+fi
+if [ ! -x "$launcher" ] && ! chmod +x "$launcher" 2>/dev/null; then
+  echo "[x] Cannot run the launcher in this folder. See README.txt for the browser app." >&2
+  exit 1
+fi
 exec "$launcher" "$@"

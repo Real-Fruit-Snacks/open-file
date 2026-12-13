@@ -1,95 +1,63 @@
-Open File · Offline chess
-=========================
+Open File {{VERSION}}
+==================
 
-Version {{VERSION}}
+Learn and play chess offline. This folder includes the lessons, 48,000
+puzzles, Stockfish 19 and the human-like opponent.
 
-Everything Open File needs is in this folder: the lessons, the 48,000
-puzzles, the engine (Stockfish 19, the full one included) and the human-like
-opponent. It runs on your own computer, with no internet connection and
-nothing to install.
+Start Open File
+---------------
 
+Extract the whole ZIP first. Keep the files together.
 
-Start it
---------
+Windows    Double-click "Start Open File.exe" (x64).
+macOS      Open "Start Open File.command" (Apple silicon or Intel).
+Linux      Run ./start-open-file.sh in a terminal (x64 or Arm64).
 
-Windows   Double-click "Start Open File.exe".
-          The first time, Windows may say it protected your PC: click
-          "More info", then "Run anyway".
+If your computer blocks a launcher, leave its protections in place.
+You can play in your browser instead.
 
-macOS     Double-click "Start Open File.command".
-          The first time, macOS may refuse to open it because it cannot check
-          who made it. On macOS 15 and later, open System Settings > Privacy &
-          Security and click "Open Anyway" near the bottom; on earlier
-          versions, right-click the file, choose Open, then Open again.
-          Or, in Terminal, in this folder:
-            xattr -dr com.apple.quarantine .
-            ./"Start Open File.command"
+    {{SITE_URL}}
 
-Linux     Run ./start-open-file.sh in a terminal (or double-click it, if
-          your file manager runs scripts).
-
-Open File opens in your browser at
+The launcher opens a browser window. Its usual local address is
 
     http://localhost:{{PORT}}/
 
-A small window (the launcher) stays open beside it: it hands the app its
-files. Keep it open while you use Open File, and close it, or press
-Ctrl+C in it, when you are done. Nobody else can reach it: it answers this
-computer only.
+Keep the launcher open while you play. When you finish, press Ctrl+C
+in that window or close it. Only this computer can reach the launcher.
 
-You can install Open File from the browser for a window of its own: the
-install button in the address bar (Chrome, Edge), or File > Add to Dock
-(Safari). Once installed, it opens even while the launcher is closed, from
-what the browser has stored.
+Keep your progress
+------------------
 
+Open File saves progress in your browser, separately for each address.
+To update, close the old launcher and start the new copy in the same
+browser. If the launcher reports a different port, close the other
+copy first and restart. Your usual profile uses the original port.
 
-Your progress
--------------
+Before changing browsers, devices or addresses, export your progress
+from Settings > Sync & data. Import the backup in the new browser.
 
-Your progress and settings are kept by your browser, for the address above,
-not in this folder. A newer copy started the same way finds them again, so
-you can delete an old copy once the new one runs. Each browser keeps its own:
-to move them, use Settings > Data > Backups (Export, then Import), or sync.
+Play without an internet connection
+------------------------------------
 
-The full engine and the human-like opponent are switched on in Settings
-(Engine, and Play): their download comes from this folder, so it needs no
-internet connection either.
+In Settings, choose Engine for full Stockfish or Play for the human-like
+opponent. Both load from this folder. Online games, sync and Lichess
+features such as importing games require an internet connection.
 
+Latest downloads
+{{RELEASES_URL}}
 
-What needs the internet
------------------------
+Files and licences
+------------------
 
-The Lichess features (signing in, importing your games, the opening explorer
-and the endgame tablebase), syncing between devices and live games against
-other people. Everything else works offline.
+app/                     The browser app, engine, lessons and puzzles
+bin/                     Launchers used by the macOS and Linux scripts
+licences/launcher.txt    Notices for the launchers
 
-The same app is online at {{SITE_URL}}
-Newer copies: {{RELEASES_URL}}
+To host a copy yourself, serve app/ from the root of a site. Use
+404.html for missing paths and application/wasm for .wasm files.
 
+Open File uses the GNU General Public License, version 3 or later.
+See app/licence.txt and app/notices.txt for licence terms and credits.
 
-What is in this folder
-----------------------
-
-app/                          The app itself: a static website.
-Start Open File.exe       The launcher for Windows (x64; Windows on Arm
-                              runs it too).
-Start Open File.command   The launcher for macOS (Apple silicon and
-                              Intel).
-start-open-file.sh        The launcher for Linux (x64 and Arm64).
-bin/                          The launchers the two scripts above start.
-licences/                     The launchers' licence notice.
-
-The app folder works with any web server too, served from the root of a site
-(for example http://example.com/, not http://example.com/chess/). A path
-without a file should answer with 404.html, as GitHub Pages does, and .wasm
-files with the type application/wasm.
-
-
-Licences
---------
-
-Open File is free software under the GNU General Public License,
-version 3 or later (app/licence.txt). The engine, the pieces, the puzzles
-and the other parts it is built from have their own licences, listed in
-app/notices.txt; the launchers' are in licences/launcher.txt. The source code
-is at {{REPOSITORY_URL}}
+Source code
+{{REPOSITORY_URL}}
