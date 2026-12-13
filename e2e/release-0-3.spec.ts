@@ -125,7 +125,10 @@ test.describe('game import', () => {
     await expect(page.getByLabel('Lichess username')).toHaveValue('alice');
   });
 
-  test('fetches chess.com games from the newest archive', async ({ page }) => {
+  test('fetches chess.com games newest first across monthly archives', async ({ page }) => {
+    // The picker fills a 30-game page, so a short month also reads the previous one.
+    // Keep this fixture independent of live player history and network availability.
+    await page.route('https://api.chess.com/**', (route) => route.abort());
     await page.route('https://api.chess.com/pub/player/dave/games/archives', (route) =>
       route.fulfill({
         status: 200,
@@ -137,6 +140,12 @@ test.describe('game import', () => {
             'https://api.chess.com/pub/player/dave/games/2024/02',
           ],
         }),
+      }),
+    );
+    await page.route('https://api.chess.com/pub/player/dave/games/2024/01', (route) =>
+      route.fulfill({
+        headers: { 'Access-Control-Allow-Origin': '*' },
+        json: { games: [{ pgn: pgn('alex', 'Chess.com'), end_time: 50 }] },
       }),
     );
     await page.route('https://api.chess.com/pub/player/dave/games/2024/02', (route) =>
@@ -170,9 +179,8 @@ test.describe('game import', () => {
     await page.getByLabel('chess.com username').fill('dave');
     await page.getByRole('button', { name: 'Fetch recent games' }).click();
     const games = page.getByRole('list', { name: 'Games to import' }).getByRole('listitem');
-    await expect(games).toHaveCount(2);
-    // Newest first.
-    await expect(games.first()).toContainText('erin');
+    await expect(games).toHaveCount(3);
+    await expect(games).toContainText(['erin', 'dave', 'alex']);
   });
 
   test('reports an unknown player instead of failing silently', async ({ page }) => {
