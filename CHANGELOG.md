@@ -6,6 +6,13 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.33.1] - 2026-12-13
+
+### Fixed
+
+- Keep button labels readable in Windows contrast themes, including when you hover over a button or use the keyboard. This applies to the website, installed app and offline copy.
+- Centre confirmation dialogs on the screen even when the button that opens them is at the bottom of a card.
+
 ## [0.33.0] - 2026-12-13
 
 ### Changed

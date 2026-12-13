@@ -2,6 +2,59 @@ import { expect, test } from '@playwright/test';
 import { expectBoard, playMove } from './helpers';
 
 test.describe('accessibility', () => {
+  test('primary actions keep the system text and fill during interaction', async ({ page }) => {
+    await page.goto('/');
+    const action = page.getByRole('link', { name: 'Start learning' });
+    await expect(action).toBeVisible();
+    for (const colorScheme of ['dark', 'light'] as const) {
+      await page.emulateMedia({ forcedColors: 'active', colorScheme, reducedMotion: 'reduce' });
+      const pair = await page.evaluate(() => {
+        const swatch = document.createElement('span');
+        swatch.style.cssText = 'forced-color-adjust:none;color:HighlightText;background:Highlight';
+        document.body.append(swatch);
+        const { color, backgroundColor } = getComputedStyle(swatch);
+        swatch.remove();
+        return {
+          color,
+          backgroundColor,
+          supportsAdjust: CSS.supports('forced-color-adjust', 'none'),
+        };
+      });
+      const check = async () => {
+        // An automatic text backplate can cover the lettering even with correct computed colors.
+        if (pair.supportsAdjust) await expect(action).toHaveCSS('forced-color-adjust', 'none');
+        await expect(action).toHaveCSS('color', pair.color);
+        await expect(action).toHaveCSS('background-color', pair.backgroundColor);
+      };
+      await check();
+      await action.focus();
+      await check();
+      await action.hover();
+      await check();
+      await page.mouse.down();
+      await check();
+      await page.mouse.move(1, 1);
+      await page.mouse.up();
+    }
+  });
+
+  test('a confirmation inside a card stays centred with Cancel focused', async ({ page }) => {
+    await page.goto('/settings#storage');
+    await page.getByRole('button', { name: 'Reset everything' }).click();
+    const dialog = page.getByRole('dialog', { name: 'Reset everything?' });
+    await expect(dialog.getByRole('button', { name: 'Cancel' })).toBeFocused();
+    await expect
+      .poll(() =>
+        dialog.evaluate((element) => {
+          const rect = element.getBoundingClientRect();
+          return Math.abs(rect.top - (window.innerHeight - rect.bottom));
+        }),
+      )
+      .toBeLessThan(2);
+    await page.keyboard.press('Escape');
+    await expect(dialog).toBeHidden();
+  });
+
   test('the keyboard shortcut reference opens with ? and closes with Escape', async ({ page }) => {
     await page.goto('/learn');
     await expect(page.getByRole('heading', { level: 1, name: 'Learn' })).toBeVisible();
