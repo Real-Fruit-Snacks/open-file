@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Fails the build when the production bundle outgrows its budget.
+ * Checks bundle size and verifies that install artwork is available offline.
  *
  * The limits are gzipped sizes, which is what a visitor downloads. Content
  * chunks (the arcade positions, the threat drill's) are allowed more than code chunks,
@@ -62,6 +62,22 @@ function precacheBytes() {
   const sw = readFileSync(join(DIST, 'sw.js'), 'utf8');
   // Workbox injects the manifest as [{"revision":…,"url":"…"}, …].
   const urls = [...sw.matchAll(/"url":"([^"]+)"/g)].map((m) => m[1].split('?')[0]);
+  const unique = new Set(urls);
+  const issues = [];
+  if (unique.size !== urls.length) {
+    const repeated = urls.filter((url, i) => urls.indexOf(url) !== i);
+    issues.push(`duplicate precache entries for ${repeated.join(', ')}`);
+  }
+  const manifest = JSON.parse(readFileSync(join(DIST, 'manifest.webmanifest'), 'utf8'));
+  const icons = [...manifest.icons, ...manifest.shortcuts.flatMap((item) => item.icons)];
+  for (const file of [
+    'manifest.webmanifest',
+    'favicon.ico',
+    'favicon.svg',
+    ...icons.map((i) => i.src),
+  ]) {
+    if (!unique.has(file)) issues.push(`${file} is missing from the offline cache`);
+  }
   let total = 0;
   for (const url of urls) {
     try {
@@ -70,7 +86,7 @@ function precacheBytes() {
       // A URL that is not a file (the navigation route, say) weighs nothing.
     }
   }
-  return { total, count: urls.length };
+  return { total, count: urls.length, issues };
 }
 
 const print = process.argv.includes('--print');
@@ -112,6 +128,7 @@ console.log(
 );
 
 const failures = rows.filter((r) => r.over).map((r) => `${r.file} is ${fmt(r.gz)} gzipped`);
+failures.push(...precache.issues);
 if (startupBytes > STARTUP_LIMIT_BYTES) {
   failures.push(`the start-up code is ${fmt(startupBytes)} gzipped`);
 }
@@ -123,8 +140,9 @@ if (precache.total > PRECACHE_LIMIT_BYTES) {
 for (const file of readdirSync(ASSETS).filter((f) => f.endsWith('.wasm'))) {
   failures.push(`${file} was copied into the assets`);
 }
-if (failures.length && !print) {
-  console.error(`\nBundle budget exceeded:\n  - ${failures.join('\n  - ')}`);
-  process.exit(1);
+if (failures.length) {
+  console.error(`\n${print ? '[!]' : '[x]'} Bundle checks failed.\n  - ${failures.join('\n  - ')}`);
+  if (!print) process.exitCode = 1;
+} else {
+  console.log('\n[ok] Bundle and offline cache checks passed.');
 }
-console.log('\nBundle within budget.');

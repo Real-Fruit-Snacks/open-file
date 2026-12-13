@@ -178,8 +178,9 @@ export default defineConfig(({ mode }) => {
         filename: 'sw.ts',
         registerType: 'prompt',
         injectRegister: false, // we register from src/app/UpdatePrompt.tsx to control the UX
-        // No `includeAssets`: the glob below already precaches every icon and the
-        // favicon, and listing them again duplicated the manifest entries.
+        // The image glob includes both install and shortcut icons. The plugin
+        // adds the generated web manifest itself, so leave it out of the glob.
+        includeManifestIcons: false,
         manifest: {
           id: base,
           name: siteConfig.name,
@@ -281,7 +282,7 @@ export default defineConfig(({ mode }) => {
           // including the single-threaded engine WASM and the puzzle chunks.
           globPatterns: [
             'assets/afterglow-*.webp',
-            '**/*.{js,css,html,ico,png,svg,wasm,json,webmanifest,woff2}',
+            '**/*.{js,css,html,ico,png,svg,wasm,json,woff2}',
           ],
           // The threaded engine build is cached on first use instead, the full engine (99 MB a
           // build) only when the learner downloads it, and the puzzle chunks beyond the first
