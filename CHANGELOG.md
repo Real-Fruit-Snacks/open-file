@@ -20,6 +20,7 @@ All notable changes to this project are documented here. The format follows
 
 - Keep the chessboard visible beside long game reviews on desktop.
 - Fit the puzzle level choices and Appearance tab on narrow phones.
+- Cache the install and shortcut icons once each. The build now checks that they are available offline.
 - Preserve macOS download protections and explain how to open the browser version if a launcher is blocked.
 
 ## [0.32.3] - 2026-11-05
