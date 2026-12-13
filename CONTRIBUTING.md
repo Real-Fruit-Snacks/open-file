@@ -132,7 +132,6 @@ stops at 260), then, in Windows PowerShell 5.1 or PowerShell 7:
 ```powershell
 tar -xf open-file-<version>-dev-windows-x64.zip -C C:\src
 cd C:\src\open-file-<version>-dev
-Set-ExecutionPolicy -Scope Process Bypass   # lets this window run the script, until it closes
 .\offline\setup.ps1
 npm run check
 npx playwright test --project=desktop-chromium

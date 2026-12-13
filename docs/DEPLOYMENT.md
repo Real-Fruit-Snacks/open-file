@@ -171,9 +171,9 @@ which unpacks to
 ```text
 open-file-<version>/
   README.txt                    how to start it, for Windows, macOS and Linux
-  Start Open File.exe       the launcher for Windows (x64)
-  Start Open File.command   macOS: starts the launcher for Apple silicon or Intel
-  start-open-file.sh        Linux: starts the launcher for x64 or Arm64
+  Start Open File.exe           the launcher for Windows (x64)
+  Start Open File.command       macOS: starts the launcher for Apple silicon or Intel
+  start-open-file.sh            Linux: starts the launcher for x64 or Arm64
   app/                          the site, built for the root of a site, with every engine build
   bin/                          the macOS and Linux launchers
   licences/launcher.txt         the launchers' licence notice (they contain Go's standard library)

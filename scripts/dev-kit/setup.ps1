@@ -12,7 +12,6 @@ Checks that Node.js and Go are installed at a version that works, then:
 It ends with the commands to build and test. It can be run again at any time.
 
 Works in Windows PowerShell 5.1 and PowerShell 7. From the kit's folder:
-    Set-ExecutionPolicy -Scope Process Bypass
     .\offline\setup.ps1
 
 Its source is scripts/dev-kit/setup.ps1, copied into the kit by scripts/build-dev-kit.mjs.
@@ -23,13 +22,22 @@ param()
 Set-StrictMode -Version 2.0
 $ErrorActionPreference = 'Stop'
 
+trap {
+  [Console]::Error.WriteLine("[x] $($_.Exception.Message)")
+  exit 1
+}
+
 $offline = $PSScriptRoot
 $root = Split-Path -Parent $offline
-$kit = Get-Content -Raw -Encoding UTF8 -LiteralPath (Join-Path $offline 'kit.json') | ConvertFrom-Json
+$manifest = Join-Path $offline 'kit.json'
+if (-not (Test-Path -LiteralPath $manifest -PathType Leaf)) {
+  throw 'Missing offline\kit.json. Extract the full Windows development kit and run offline\setup.ps1.'
+}
+$kit = Get-Content -Raw -Encoding UTF8 -LiteralPath $manifest | ConvertFrom-Json
 
 function Write-Step([string]$text) {
   Write-Host ''
-  Write-Host "== $text"
+  Write-Host "[i] $text"
 }
 
 # A version's first three numbers as a [version] ("v22.23.4", "go1.24.13", "1.24"), or $null.
@@ -88,10 +96,11 @@ function Get-Toolchain([string]$command) {
   throw "kit.json names no $command"
 }
 
-Write-Host "Open File $($kit.version): setting up the dev kit in $root"
+Write-Host "[i] Open File $($kit.version) | Windows development kit"
+Write-Host "[i] Folder $root"
 
 # ---------------------------------------------------------------------------------------------
-Write-Step 'Toolchains'
+Write-Step 'Checking Node.js, npm and Go'
 
 $missing = New-Object System.Collections.Generic.List[string]
 
@@ -108,7 +117,11 @@ if ($null -eq $nodeVersion) {
   $missing.Add("npm is not on the PATH (it comes with Node.js). Reinstall Node.js $($nodeTool.version): $($nodeTool.url)")
 } else {
   $npmVersion = Get-Output $npm @('--version')
-  Write-Host "  Node.js $nodeVersion and npm $npmVersion (CI uses Node.js $($nodeTool.version) and npm $($nodeTool.npm); $($nodeTool.minimum) or newer works)"
+  if (-not $npmVersion) {
+    $missing.Add('npm could not start. Check the Node.js installation and retry.')
+  } else {
+    Write-Host "[ok] Node.js $nodeVersion and npm $npmVersion"
+  }
 }
 $nodeReady = $missing.Count -eq 0
 
@@ -121,14 +134,14 @@ if ($null -eq $goVersion) {
 } elseif ($goVersion -lt (ConvertTo-Version $goTool.minimum)) {
   $missing.Add("Go $goVersion is too old: the launcher needs $($goTool.minimum) or newer. Install Go $($goTool.version) (the version CI uses): $($goTool.url)")
 } else {
-  Write-Host "  Go $goVersion (CI uses $($goTool.version); $($goTool.minimum) or newer works)"
+  Write-Host "[ok] Go $goVersion"
 }
 
 if (-not $nodeReady) {
   Write-Host ''
-  Write-Host 'Nothing is installed yet. First:'
-  foreach ($line in $missing) { Write-Host "  - $line" }
-  Write-Host 'Then run this again.'
+  Write-Host '[x] Setup stopped before installation.'
+  foreach ($line in $missing) { Write-Host "[!] $line" }
+  Write-Host '[i] Run offline\setup.ps1 again after installing the missing tools.'
   exit 1
 }
 
@@ -143,12 +156,12 @@ foreach ($project in $kit.npm.projects) {
 }
 
 # ---------------------------------------------------------------------------------------------
-Write-Step 'The engine and the human-like opponent (from offline\files, checksums checked)'
+Write-Step 'Verifying Stockfish and the human-like opponent from offline\files'
 Invoke-Program $node @('scripts/setup-engine.mjs', '--from', (Join-Path $offline $kit.files.engine)) $root
 Invoke-Program $node @('scripts/setup-maia.mjs', '--from', (Join-Path $offline $kit.files.maia)) $root
 
 # ---------------------------------------------------------------------------------------------
-Write-Step 'The browser for the end-to-end tests'
+Write-Step 'Checking the bundled test browser'
 $browsers = Join-Path $offline $kit.playwright.browsersPath
 $env:PLAYWRIGHT_BROWSERS_PATH = $browsers
 $installed = Get-Content -Raw -Encoding UTF8 -LiteralPath (Join-Path $root 'node_modules\@playwright\test\package.json') | ConvertFrom-Json
@@ -158,30 +171,33 @@ if ($installed.version -ne $kit.playwright.version) {
 foreach ($browser in $kit.playwright.browsers) {
   $marker = Join-Path (Join-Path $browsers $browser.folder) 'INSTALLATION_COMPLETE'
   if (Test-Path -LiteralPath $marker) {
-    Write-Host "  $($browser.name): $(Join-Path $browsers $browser.folder)"
+    Write-Host "[ok] $($browser.name) $(Join-Path $browsers $browser.folder)"
   } else {
     $missing.Add("The kit's $($browser.name) is missing from $browsers. Unzip the kit again.")
   }
 }
-Write-Host "  PLAYWRIGHT_BROWSERS_PATH is $browsers in this window."
+Write-Host "[i] PLAYWRIGHT_BROWSERS_PATH is $browsers in this window."
 
 # ---------------------------------------------------------------------------------------------
 Write-Host ''
 if ($missing.Count -gt 0) {
-  Write-Host 'Set up, but for:'
-  foreach ($line in $missing) { Write-Host "  - $line" }
+  Write-Host '[x] Some tools are missing. Fix the items below and run setup again.'
+  foreach ($line in $missing) { Write-Host "[!] $line" }
   exit 1
 }
 
-Write-Host "Open File $($kit.version) is set up, with nothing downloaded. Next, in this folder:"
+Write-Host "[ok] Open File $($kit.version) is ready. Setup used only the files in this kit."
 Write-Host ''
-Write-Host '  npm run check                                     lint, dead code, format, types, unit tests, build, budgets'
-Write-Host '  npx playwright test --project=desktop-chromium    end-to-end tests, against the build'
-Write-Host '  cd launcher; go vet ./...; go test ./...; cd ..   the launcher'
-Write-Host '  npm run dev                                       the app on http://localhost:5173'
+Write-Host '[i] From the project folder'
+Write-Host '  npm run dev      Start the app at http://localhost:5173'
+Write-Host '  npm run check    Run checks and build the app'
 Write-Host ''
-Write-Host 'In another PowerShell window, point Playwright at the kit first:'
-Write-Host "  `$env:PLAYWRIGHT_BROWSERS_PATH = '$browsers'"
-Write-Host 'and npm ci again with:'
-Write-Host "  npm ci --offline --cache '$cache' --ignore-scripts --no-audit --no-fund"
+Write-Host '[i] After building, test the app and launcher'
+Write-Host '  npm exec --offline -- playwright test --project=desktop-chromium'
+Write-Host '  go -C launcher vet ./...'
+Write-Host '  go -C launcher test ./...'
+Write-Host ''
+Write-Host '[i] In a new PowerShell window, set the browser path before testing.'
+Write-Host "  `$env:PLAYWRIGHT_BROWSERS_PATH = '$($browsers.Replace("'","''"))'"
+Write-Host '[i] See offline\README.md for offline installs and troubleshooting.'
 exit 0

@@ -1,10 +1,8 @@
-# Open File {{VERSION}}: the dev kit
+# Open File {{VERSION}} · Windows development kit
 
-Everything needed to build, test and change Open File {{VERSION}} on Windows x64 with no internet
-connection, except Node.js and Go: the source at commit `{{COMMIT}}` (the `v{{VERSION}}` tag),
-every npm package it installs, the engine, the human-like opponent's model and the headless
-Chromium the end-to-end tests run in. `offline/setup.ps1` installs them from the kit and downloads
-nothing.
+Build and test Open File offline on Windows x64. This kit contains the source at
+`{{COMMIT}}` (tag `v{{VERSION}}`), npm packages, Stockfish, the human-like opponent
+and headless Chromium. Install Node.js and Go before you disconnect.
 
 ## Install first
 
@@ -26,7 +24,6 @@ characters, and Windows' _Extract All_ stops at 260, counting the folder it unzi
 ```powershell
 tar -xf {{ZIP}} -C C:\src
 cd C:\src\{{FOLDER}}
-Set-ExecutionPolicy -Scope Process Bypass
 .\offline\setup.ps1
 ```
 

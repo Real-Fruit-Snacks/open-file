@@ -47,36 +47,27 @@ describe('release checks', () => {
   it('links the live app from the one place its URL is written down', () => {
     const source = readFileSync(new URL('../../src/site.config.ts', import.meta.url), 'utf8');
     expect(siteUrlFrom(source)).toBe(siteConfig.siteUrl);
-    expect(releaseNotes('- Something.', siteConfig.siteUrl)).toBe(
-      `- Something.\n\nLive app: ${siteConfig.siteUrl}\n`,
-    );
-    // A release with an offline copy says what it is, after the link.
-    const withCopy = releaseNotes(
-      '- Something.',
-      siteConfig.siteUrl,
-      'open-file-1.0.0-offline.zip',
-    );
-    expect(withCopy).toMatch(
-      new RegExp(
-        `^- Something\\.\\n\\nLive app: ${siteConfig.siteUrl}\\n\\nOffline copy: download \`open-file-1\\.0\\.0-offline\\.zip\` below`,
-      ),
-    );
-    expect(withCopy).toContain('SHA256SUMS.txt holds its checksum.');
-    expect(withCopy.endsWith('.\n')).toBe(true);
-    // And with a dev kit, what that is, after the offline copy; the checksums are of both.
-    const withKit = releaseNotes(
-      '- Something.',
-      siteConfig.siteUrl,
-      'open-file-1.0.0-offline.zip',
-      'open-file-1.0.0-dev-windows-x64.zip',
-    );
-    expect(withKit.startsWith(withCopy.replace(' SHA256SUMS.txt holds its checksum.\n', ''))).toBe(
-      true,
-    );
-    expect(withKit).toMatch(/\n\nDev kit: `open-file-1\.0\.0-dev-windows-x64\.zip` is the source/);
-    expect(withKit).toContain('SHA256SUMS.txt holds their checksums.');
-    expect(withKit.match(/SHA256SUMS/g)).toHaveLength(1);
-    expect(withKit.endsWith('.\n')).toBe(true);
+    const link = `[Play Open File in your browser](${siteConfig.siteUrl})`;
+    const base = releaseNotes('- Something.', siteConfig.siteUrl);
+    expect(base).toBe(`- Something.\n\n${link}\n`);
+    const offline = 'open-file-1.0.0-offline.zip';
+    const kit = 'open-file-1.0.0-dev-windows-x64.zip';
+    const withCopy = releaseNotes('- Something.', siteConfig.siteUrl, offline);
+    expect(withCopy).toContain(`${link}\n\n**Play offline**\n\nExtract \`${offline}\``);
+    expect(withCopy).toContain('`README.txt`');
+    expect(withCopy).not.toContain('Develop on Windows');
+    const withKit = releaseNotes('- Something.', siteConfig.siteUrl, offline, kit);
+    expect(withKit).toContain(`**Develop on Windows**\n\nExtract \`${kit}\``);
+    expect(withKit).toContain('`offline/README.md`');
+    expect(withKit.indexOf(offline)).toBeLessThan(withKit.indexOf(kit));
+    for (const notes of [
+      withCopy,
+      withKit,
+      releaseNotes('- Something.', siteConfig.siteUrl, null, kit),
+    ]) {
+      expect(notes.match(/SHA256SUMS/g)).toHaveLength(1);
+      expect(notes.endsWith('.\n')).toBe(true);
+    }
     expect(() => siteUrlFrom('export const siteConfig = {};')).toThrow(/siteUrl/);
   });
 });
