@@ -6,9 +6,12 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.33.0] - 2026-12-13
+
 ### Changed
 
-- Open the Italian Game on the home screen to explore that position in analysis.
+- Follow the Italian Game from the home screen to the analysis board.
+- Switch between the new dark and light themes and follow the illustrated guide to your first game.
 - Choose **Connect to lobby** in Play to find opponents. Local games work without a lobby connection.
 - New profiles start with the Ice board. Existing board and piece choices stay in place.
 - Open File uses one rook design for browser tabs, installed apps and the Windows offline launcher.

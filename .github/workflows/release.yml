@@ -11,7 +11,7 @@ name: Release
 on:
   push:
     tags: ['v*']
-  # Publishes a tag's release again by hand (an attempt that failed, say), from the tag's code.
+  # Retries an unfinished release by hand (an attempt that failed, say), from the tag's code.
   workflow_dispatch:
     inputs:
       tag:
@@ -29,6 +29,8 @@ concurrency:
 jobs:
   release:
     name: Build the offline copy and attach it to the release
+    outputs:
+      draft: ${{ steps.attach.outputs.draft }}
     runs-on: ubuntu-latest
     timeout-minutes: 40
     env:
@@ -79,23 +81,34 @@ jobs:
         env:
           CI: 'true'
 
-      # A new release stays a draft until the dev kit joins it (the dev-kit job). Published again,
-      # a release keeps the other assets' checksums (the dev kit's) beside the copy's new one.
-      - name: Attach the offline copy to the release
+      # A maintainer can publish the tested CI and Dev kit downloads from the same
+      # commit. A tag check must leave that release and its checksums untouched.
+      - name: Prepare a draft when the release is unpublished
+        id: attach
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          set -euo pipefail
           zip=$(ls release/open-file-*-offline.zip)
-          if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release download "$TAG" --pattern SHA256SUMS.txt --output - \
-              | { grep -v -F "  $(basename "$zip")" || true; } >> release/SHA256SUMS.txt
-            sort -k2 -o release/SHA256SUMS.txt release/SHA256SUMS.txt
-            gh release edit "$TAG" --title "$TAG" --notes-file release-notes.md
-            gh release upload "$TAG" "$zip" release/SHA256SUMS.txt --clobber
-          else
-            gh release create "$TAG" "$zip" release/SHA256SUMS.txt \
-              --title "$TAG" --notes-file release-notes.md --verify-tag --draft
-          fi
+          state=$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" |
+            jq -r --arg tag "$TAG" '.[] | select(.tag_name == $tag) |
+              if .draft and .author.login == "github-actions[bot]" then "draft" else "preserve" end')
+          case "$state" in
+            preserve)
+              echo "[ok] Preserving the existing release and its downloads."
+              exit 0
+              ;;
+            draft)
+              gh release edit "$TAG" --title "$TAG" --notes-file release-notes.md
+              gh release upload "$TAG" "$zip" release/SHA256SUMS.txt --clobber
+              ;;
+            "")
+              gh release create "$TAG" "$zip" release/SHA256SUMS.txt \
+                --title "$TAG" --notes-file release-notes.md --verify-tag --draft
+              ;;
+            *) echo "[x] Ambiguous release status." >&2; exit 1 ;;
+          esac
+          echo 'draft=true' >> "$GITHUB_OUTPUT"
 
       - name: Upload the Playwright report
         if: failure()
@@ -109,6 +122,7 @@ jobs:
   dev-kit:
     name: Dev kit
     needs: release
+    if: needs.release.outputs.draft == 'true'
     uses: ./.github/workflows/dev-kit.yml
     permissions:
       contents: write

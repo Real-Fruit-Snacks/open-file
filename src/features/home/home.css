@@ -8,9 +8,9 @@
   margin-block: 24px;
   border-radius: var(--rfs-radius-md);
   border: 1px solid var(--border);
-  background: var(--surface);
+  background: var(--veil);
   padding: clamp(22px, 3vw, 44px);
-  gap: 28px;
+  gap: 30px;
 }
 .hero::before {
   content: '';
@@ -18,9 +18,15 @@
   position: absolute;
   inset: 0;
   border-radius: inherit;
+  /* Position the full landscape against the right edge. The sun clears the board
+     even between the smallest phone and tablet breakpoints. */
+  top: auto;
+  height: min(clamp(218px, 63vw, 330px), calc(43vw + 81px));
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
   background:
-    linear-gradient(180deg in oklab, var(--veil) 0 35%, transparent 62%),
-    var(--landscape) 57% bottom / auto 64% no-repeat;
+    linear-gradient(180deg in oklab, var(--veil), transparent min(56px, 13vw)),
+    var(--landscape) right 32% / min(169%, 970px) auto no-repeat;
 }
 :root[data-theme='light'] .hero {
   --landscape: url('./afterglow-light.webp');
@@ -80,8 +86,8 @@
 }
 .hero__art {
   display: block;
-  width: min(92%, 285px);
-  justify-self: center;
+  width: clamp(130px, 43vw, 252px);
+  justify-self: end;
   color: var(--text);
   background: var(--surface);
   padding: 6px 6px 0;
@@ -146,6 +152,41 @@
     gap: 0;
   }
   .hero::before {
+    inset: 0;
+    height: auto;
+    border-radius: inherit;
+    background:
+      linear-gradient(
+        90deg in oklab,
+        var(--veil) 14%,
+        color-mix(in oklab, var(--veil) 96%, transparent) 39%,
+        transparent 58%
+      ),
+      var(--landscape) calc(50% + 16vw - 119px) center / auto max(100%, 45vw) no-repeat;
+  }
+  .hero .hero__title {
+    font-size: clamp(3.15rem, 5.7vw, 4.8rem);
+  }
+  .hero__art {
+    width: min(24vw, 286px);
+  }
+  .hero__lead {
+    font-size: clamp(1rem, 1.45vw, 1.125rem);
+  }
+}
+@media (max-width: 759px) {
+  .hero__opening {
+    font-size: 0.825rem;
+    min-height: 36px;
+  }
+}
+@media (min-width: 760px) and (max-width: 1099px) {
+  .hero__lead {
+    max-width: 34ch;
+  }
+}
+@media (min-width: 1100px) {
+  .hero::before {
     background:
       linear-gradient(
         90deg in oklab,
@@ -153,24 +194,7 @@
         color-mix(in oklab, var(--veil) 94%, transparent) 32%,
         transparent 61%
       ),
-      var(--landscape) right center / auto max(100%, 39vw) no-repeat;
-  }
-  .hero .hero__title {
-    font-size: clamp(3.15rem, 5.7vw, 4.8rem);
-  }
-  .hero__art {
-    justify-self: end;
-    width: clamp(204px, 24vw, 286px);
-  }
-  .hero__lead {
-    font-size: clamp(1rem, 1.45vw, 1.125rem);
-  }
-}
-@media (min-width: 1100px) {
-  .hero::before {
-    background-size:
-      100% 100%,
-      86% auto;
+      var(--landscape) right center / 86% auto no-repeat;
   }
 }
 @media (max-width: 399px) {
@@ -400,53 +424,4 @@
 
 .home__notices:empty {
   display: none;
-}
-
-@media (max-width: 759px) {
-  .hero {
-    --picture-height: clamp(255px, 64vw, 360px);
-    gap: 30px;
-  }
-  .hero::before {
-    background:
-      linear-gradient(
-        180deg in oklab,
-        var(--veil) 0 calc(100% - var(--picture-height)),
-        transparent calc(100% - var(--picture-height) + 88px)
-      ),
-      var(--landscape) right bottom / auto var(--picture-height) no-repeat;
-  }
-  .hero__art {
-    width: clamp(142px, 46vw, 252px);
-    justify-self: end;
-  }
-  .hero__opening {
-    font-size: 0.825rem;
-    min-height: 36px;
-  }
-}
-@media (max-width: 490px) {
-  .hero::before {
-    background-position:
-      center,
-      calc(50% - 23vw) bottom;
-  }
-}
-@media (min-width: 760px) and (max-width: 1099px) {
-  .hero::before {
-    background:
-      linear-gradient(
-        90deg in oklab,
-        var(--veil) 14%,
-        color-mix(in oklab, var(--veil) 93%, transparent) 39%,
-        transparent 59%
-      ),
-      var(--landscape) calc(50% + 6vw) center / auto 100% no-repeat;
-  }
-  .hero {
-    background: var(--veil);
-  }
-  .hero__lead {
-    max-width: 34ch;
-  }
 }
