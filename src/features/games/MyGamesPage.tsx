@@ -325,8 +325,9 @@ function ImportCard() {
               ) : null}
             </div>
             <p className="small muted" style={{ marginBottom: 0 }}>
-              Public games only, fetched straight from{' '}
-              {source === 'lichess' ? 'lichess.org' : 'chess.com'}; nothing is uploaded anywhere.
+              Open File sends the username to {source === 'lichess' ? 'Lichess' : 'Chess.com'} to
+              load public games.
+              {source === 'chesscom' && ' Open File is not affiliated with Chess.com.'}
             </p>
           </form>
         )}

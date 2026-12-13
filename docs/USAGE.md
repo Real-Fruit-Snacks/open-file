@@ -1,8 +1,8 @@
 # Using Open File
 
-[Start a lesson](https://real-fruit-snacks.github.io/open-file/learn) or choose **Play** to
-use the computer or take turns on the same device. Choose **Connect to lobby** for live
-games. Opening an invitation also connects to the online game.
+[Open File](https://real-fruit-snacks.github.io/open-file/) starts on the home screen.
+Choose **Learn** for a lesson or **Play** to face the computer or a friend on this device.
+For live games, choose **Connect to lobby** or open a shared invitation.
 
 ![Open File puzzle trainer and a phone running a game](screenshots/hero.webp)
 
