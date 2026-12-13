@@ -28,6 +28,7 @@ test.afterEach(async () => {
 /** Opens Play and waits until it is connected to the relay's waiting room. */
 async function openPlay(page: Page) {
   await page.goto('/play');
+  await page.getByTestId('connect-lobby').click();
   await expect(page.getByTestId('live-players')).toBeVisible();
 }
 
@@ -123,8 +124,11 @@ async function missPuzzle(page: Page, puzzle: RacePuzzle) {
 
 test.describe('Play', () => {
   test('leads to the computer, and old links still lead where they did', async ({ page }) => {
+    const connections: string[] = [];
+    page.on('websocket', (socket) => connections.push(socket.url()));
     await page.goto('/play');
     await expect(page.getByRole('heading', { level: 1, name: 'Play' })).toBeVisible();
+    await expect(page.getByTestId('connect-lobby')).toBeVisible();
     await page
       .getByRole('region', { name: 'Play the computer' })
       .getByRole('link', { name: 'Pass and play' })
@@ -132,6 +136,7 @@ test.describe('Play', () => {
     await expect(page).toHaveURL(/\/play\/computer$/);
     const setup = page.getByRole('region', { name: 'New game' });
     await expect(setup.getByRole('radio', { name: 'Two players' })).toBeChecked();
+    expect(connections.filter((url) => url.includes('/v1/lobby'))).toEqual([]);
 
     // A link to a position, from before Play was a page of its own.
     await page.goto(`/play?fen=${encodeURIComponent('4k3/8/8/8/8/8/8/3QK3 w - - 0 1')}`);
@@ -206,6 +211,10 @@ test.describe('games for two', () => {
     const won = host.getByRole('dialog', { name: 'You won!' });
     await expect(won).toBeVisible();
     await expect(host.getByTestId('duel-end-sentence')).toHaveText('2 rounds to 0.');
+    // Measure all three buttons after the dialog's entrance, even on slow devices.
+    await won.evaluate(async (dialog) => {
+      await Promise.allSettled(dialog.getAnimations().map((animation) => animation.finished));
+    });
     // The ways on in even rows (0.30.1): two side by side and the rematch the full width under
     // them, or on a phone one to a row; the rematch, the main one, last.
     const box = async (control: Locator) => {

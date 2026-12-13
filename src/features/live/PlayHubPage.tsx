@@ -90,6 +90,14 @@ function PlayHub() {
   const pairing = useLobby((s) => s.pairing);
   const invited = useLobby((s) => s.invited);
   const notice = useLobby((s) => s.notice);
+  const [online, setOnline] = useState(
+    () =>
+      connection !== 'idle' ||
+      !!mine ||
+      searchParams.has('join') ||
+      searchParams.has('play') ||
+      hash === '#correspondence',
+  );
   const correspondence = useCorrespondence((s) => s.games);
   /** The game dialog: a game's own Play, or an invitation (null: closed). */
   const [dialog, setDialog] = useState<{ kind: GameKind; invite: boolean; room?: boolean } | null>(
@@ -101,10 +109,14 @@ function PlayHub() {
   }, []);
 
   // The waiting room stays connected while this page shows (and while a game is posted).
-  useEffect(() => useLobby.getState().watch(), []);
+  useEffect(() => {
+    if (online) return useLobby.getState().watch();
+  }, [online]);
 
   // The correspondence games, as their rooms have them now.
-  useEffect(() => checkOnCorrespondence(), []);
+  useEffect(() => {
+    if (online) return checkOnCorrespondence();
+  }, [online]);
 
   // The bar's "See them" leads to their card.
   const listed = correspondence.length > 0;
@@ -118,6 +130,7 @@ function PlayHub() {
   const arrivedRef = useRef(false);
   useEffect(() => {
     if (!searchParams.has('join') && !searchParams.has('play')) return;
+    setOnline(true);
     const join = searchParams.get('join');
     const play = searchParams.get('play');
     setSearchParams({}, { replace: true });
@@ -148,6 +161,39 @@ function PlayHub() {
     useLobby.getState().clearInvited();
   }, [invited, navigate]);
 
+  if (!online) {
+    return (
+      <div>
+        <div className="page-header page-header--lean">
+          <h1>Play</h1>
+          <p>Choose a game on this device or find someone online.</p>
+        </div>
+        <div className="hub hub--local">
+          <ComputerCard />
+          <Card as="section" className="hub__person" aria-labelledby="hub-online">
+            <div className="hub__head">
+              <span className="hub__icon">
+                <Icon name="people" size={22} />
+              </span>
+              <h2 className="live__title" id="hub-online">
+                Play online
+              </h2>
+            </div>
+            <p className="small muted hub__lead">
+              Connect to the waiting room to find opponents, invite a friend or check a game in
+              progress. Connecting does not start a game.
+            </p>
+            <div className="row hub__actions">
+              <Button onClick={() => setOnline(true)} data-testid="connect-lobby">
+                Connect to lobby
+              </Button>
+            </div>
+          </Card>
+        </div>
+      </div>
+    );
+  }
+
   const openGame = (kind: GameKind) => setDialog({ kind, invite: false });
   const invite = () => setDialog({ kind: 'chess', invite: true });
 
@@ -155,14 +201,19 @@ function PlayHub() {
     <div>
       <div className="page-header page-header--lean">
         <h1>Play</h1>
-        <p>
-          A person online — chess at a tap, a friend by link, or one of the games made for two — or
-          the computer, at any strength.
-        </p>
+        <p>Find an opponent, invite a friend or play on this device.</p>
       </div>
 
       <div className="stack">
         <ConnectionStatus connection={connection} />
+        {!mine && connection !== 'unavailable' ? (
+          <div className="row row--between">
+            <span className="small muted">Online play</span>
+            <Button size="sm" onClick={() => setOnline(false)}>
+              Leave lobby
+            </Button>
+          </div>
+        ) : null}
         {notice ? (
           <Alert tone="warning">
             <div className="live__notice" data-testid="live-notice">
@@ -629,8 +680,8 @@ function ComputerCard() {
         </h2>
       </div>
       <p className="small muted hub__lead">
-        Stockfish at eight levels, from “just learned the rules” to master, or Maia, which plays the
-        moves people of a rating play. Take moves back, ask for a hint, or let the coach step in.
+        Pick one of eight Stockfish levels or practise against Maia, which models how people play.
+        Ask for hints and take back moves, or share the board with a friend.
       </p>
       <div className="row hub__actions">
         <LinkButton variant="primary" to="/play/computer" data-testid="hub-computer-new">

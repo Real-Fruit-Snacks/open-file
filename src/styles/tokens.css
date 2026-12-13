@@ -1,5 +1,5 @@
 /*
- * Design tokens — RFS Cyclorama Dawn v2.1.0 (Steel & Beacon Orange + Signal Crimson Fault).
+ * Design tokens — RFS Cyclorama Dawn v3.1.0 (Steel & Beacon Orange + Signal Crimson Fault).
  * Matte Dark (LX 263, #050507) is the explicit default; Alabaster Day (LX 512, #F5F7F9) is an
  * opt-in light scheme (or system light when the learner explicitly selects System).
  */
@@ -11,33 +11,27 @@
   --font-mono: 'Azeret Mono', ui-monospace, 'Cascadia Code', Consolas, monospace;
 
   /* Cyclorama Steel & Beacon Orange; gradients interpolate in Cartesian oklab where supported. */
-  --steel: #1f547a;
-  --steel-fill: #18496b;
-  --steel-ink: #74b8e8;
+  --steel: var(--rfs-steel);
+  --steel-fill: var(--rfs-steel-fill);
+  --steel-ink: var(--rfs-steel-ink);
   --accent: #f06e2b;
-  --accent-strong: #ff9254;
+  --accent-strong: var(--rfs-beacon-ink);
   --accent-soft: #2c1509;
   --accent-contrast: #050507;
   --accent-glow: none;
-  --cta-bg: linear-gradient(110deg, #1f547a 0%, #bd4811 100%);
-  --cta-bg-hover: linear-gradient(110deg, #276895 0%, #d45417 100%);
-  --horizon-rule: linear-gradient(90deg, #74b8e8 0%, #1f547a 48%, #f06e2b 100%);
-  --wash-steel: rgba(31, 84, 122, 0.14);
-  --wash-beacon: rgba(240, 110, 43, 0.09);
-  --logo-tile: #050507;
-  --logo-rule: #f06e2b;
+  --horizon-rule: linear-gradient(90deg in oklab, #74b8e8 0%, #1f547a 48%, #f06e2b 100%);
 
   /* Matte Cyclorama surfaces & text (LX 263). */
-  --bg: #050507;
+  --bg: var(--rfs-bg);
   --bg-elevated: #0c0c10;
-  --surface: #0c0c10;
+  --surface: var(--rfs-surface);
   --surface-2: #14141a;
   --surface-3: #1c1d26;
   --code-bg: #08080b;
   /* The chosen option of a segmented control: lifted off its track. */
   --segmented-on: #232531;
-  --text: #f4f5f8;
-  --text-muted: #b3b5c0;
+  --text: var(--rfs-text);
+  --text-muted: var(--rfs-mute);
   --text-faint: #989ba8;
   /* Borders replace shadows. */
   --border: #252834;
@@ -64,7 +58,7 @@
   --radius-sm: 4px;
   --radius-md: 6px;
   --radius-lg: 8px;
-  --radius-pill: 999px;
+  --radius-pill: 4px;
 
   /* Matte surfaces have no shadows: 1px borders carry structure. */
   --shadow-sm: none;
@@ -90,7 +84,7 @@
   --focus-halo: #050507;
   --focus-ring: 0 0 0 1px var(--focus-halo), 0 0 0 3px var(--focus);
   --selected-ring: inset 0 0 0 2px var(--accent);
-  --transition: 150ms cubic-bezier(0.16, 1, 0.3, 1);
+  --transition: 150ms var(--rfs-ease);
 }
 
 /* Alabaster Day (LX 512): when the learner chooses System on a light device. */
@@ -98,31 +92,25 @@
   :root:not([data-theme='dark']) {
     color-scheme: light;
 
-    --steel: #1f547a;
-    --steel-fill: #18496b;
-    --steel-ink: #164669;
+    --steel: var(--rfs-steel);
+    --steel-fill: var(--rfs-steel-fill);
+    --steel-ink: var(--rfs-steel-ink);
     --accent: #ad3d0a;
-    --accent-strong: #8f3107;
+    --accent-strong: var(--rfs-beacon-ink);
     --accent-soft: #f9e4d9;
     --accent-contrast: #ffffff;
     --accent-glow: none;
-    --cta-bg: linear-gradient(110deg, #18496b 0%, #ad3d0a 100%);
-    --cta-bg-hover: linear-gradient(110deg, #1f547a 0%, #bd4811 100%);
-    --horizon-rule: linear-gradient(90deg, #18496b 0%, #1f547a 48%, #ad3d0a 100%);
-    --wash-steel: rgba(31, 84, 122, 0.28);
-    --wash-beacon: rgba(240, 110, 43, 0.24);
-    --logo-tile: #050507;
-    --logo-rule: #f06e2b;
+    --horizon-rule: linear-gradient(90deg in oklab, #18496b 0%, #1f547a 48%, #ad3d0a 100%);
 
-    --bg: #f5f7f9;
+    --bg: var(--rfs-bg);
     --bg-elevated: #ffffff;
-    --surface: #ffffff;
+    --surface: var(--rfs-surface);
     --surface-2: #e3e8ee;
     --surface-3: #d6dde6;
     --code-bg: #eef2f5;
     --segmented-on: #ffffff;
-    --text: #0d1016;
-    --text-muted: #474d59;
+    --text: var(--rfs-text);
+    --text-muted: var(--rfs-mute);
     --text-faint: #525966;
     --border: #ccd3dc;
     --border-strong: #6e7682;
@@ -154,31 +142,25 @@
 :root[data-theme='light'] {
   color-scheme: light;
 
-  --steel: #1f547a;
-  --steel-fill: #18496b;
-  --steel-ink: #164669;
+  --steel: var(--rfs-steel);
+  --steel-fill: var(--rfs-steel-fill);
+  --steel-ink: var(--rfs-steel-ink);
   --accent: #ad3d0a;
-  --accent-strong: #8f3107;
+  --accent-strong: var(--rfs-beacon-ink);
   --accent-soft: #f9e4d9;
   --accent-contrast: #ffffff;
   --accent-glow: none;
-  --cta-bg: linear-gradient(110deg, #18496b 0%, #ad3d0a 100%);
-  --cta-bg-hover: linear-gradient(110deg, #1f547a 0%, #bd4811 100%);
-  --horizon-rule: linear-gradient(90deg, #18496b 0%, #1f547a 48%, #ad3d0a 100%);
-  --wash-steel: rgba(31, 84, 122, 0.28);
-  --wash-beacon: rgba(240, 110, 43, 0.24);
-  --logo-tile: #050507;
-  --logo-rule: #f06e2b;
+  --horizon-rule: linear-gradient(90deg in oklab, #18496b 0%, #1f547a 48%, #ad3d0a 100%);
 
-  --bg: #f5f7f9;
+  --bg: var(--rfs-bg);
   --bg-elevated: #ffffff;
-  --surface: #ffffff;
+  --surface: var(--rfs-surface);
   --surface-2: #e3e8ee;
   --surface-3: #d6dde6;
   --code-bg: #eef2f5;
   --segmented-on: #ffffff;
-  --text: #0d1016;
-  --text-muted: #474d59;
+  --text: var(--rfs-text);
+  --text-muted: var(--rfs-mute);
   --text-faint: #525966;
   --border: #ccd3dc;
   --border-strong: #6e7682;
@@ -204,26 +186,4 @@
 
   --focus: #ad3d0a;
   --focus-halo: #f5f7f9;
-}
-
-@supports (background: linear-gradient(in oklab, #1f547a, #bd4811)) {
-  :root {
-    --cta-bg: linear-gradient(110deg in oklab, #1f547a 0%, #bd4811 100%);
-    --cta-bg-hover: linear-gradient(110deg in oklab, #276895 0%, #d45417 100%);
-    --horizon-rule: linear-gradient(90deg in oklab, #74b8e8 0%, #1f547a 48%, #f06e2b 100%);
-  }
-
-  @media (prefers-color-scheme: light) {
-    :root:not([data-theme='dark']) {
-      --cta-bg: linear-gradient(110deg in oklab, #18496b 0%, #ad3d0a 100%);
-      --cta-bg-hover: linear-gradient(110deg in oklab, #1f547a 0%, #bd4811 100%);
-      --horizon-rule: linear-gradient(90deg in oklab, #18496b 0%, #1f547a 48%, #ad3d0a 100%);
-    }
-  }
-
-  :root[data-theme='light'] {
-    --cta-bg: linear-gradient(110deg in oklab, #18496b 0%, #ad3d0a 100%);
-    --cta-bg-hover: linear-gradient(110deg in oklab, #1f547a 0%, #bd4811 100%);
-    --horizon-rule: linear-gradient(90deg in oklab, #18496b 0%, #1f547a 48%, #ad3d0a 100%);
-  }
 }

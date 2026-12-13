@@ -1,7 +1,17 @@
 name: Bug report
 description: Something is broken or behaves unexpectedly.
-labels: [bug, triage]
+labels: [bug]
 body:
+  - type: markdown
+    attributes:
+      value: |
+        This report is public. Leave out saved games, sync phrases and private links.
+        For a security concern, use [private reporting](https://github.com/Real-Fruit-Snacks/open-file/security/advisories/new).
+  - type: input
+    id: version
+    attributes:
+      label: Open File version
+      description: Find it at the bottom of the page. Mention if you use the offline ZIP.
   - type: textarea
     id: what
     attributes:
@@ -35,5 +45,5 @@ body:
     id: console
     attributes:
       label: Console output
-      description: Anything printed in the browser developer console.
+      description: Paste just the relevant error message after removing personal details.
       render: text

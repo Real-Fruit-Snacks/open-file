@@ -190,6 +190,18 @@ describe('PlayHubPage', () => {
     Reflect.deleteProperty(navigator, 'clipboard');
   });
 
+  it('keeps computer play local until the player connects and lets them leave', () => {
+    resetLobby({ connection: 'idle' });
+    renderPage();
+    expect(screen.getByTestId('hub-computer-new')).toHaveAttribute('href', '/play/computer');
+    expect(actions.watch).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: 'Connect to lobby' }));
+    expect(actions.watch).toHaveBeenCalledTimes(1);
+    fireEvent.click(screen.getByRole('button', { name: 'Leave lobby' }));
+    expect(actions.unwatch).toHaveBeenCalledTimes(1);
+    expect(screen.getByTestId('connect-lobby')).toBeVisible();
+  });
+
   it('keeps the waiting room connected while it shows', () => {
     const { unmount } = renderPage();
     expect(document.title).toBe(`Play · ${siteConfig.name}`);

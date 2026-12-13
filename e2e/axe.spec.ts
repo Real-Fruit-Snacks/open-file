@@ -154,7 +154,7 @@ test.afterAll(async () => {
 
 /** The schemes in the order the theme button goes through them, each with the name it shows. */
 const SCHEMES = ['dark', 'light'] as const satisfies readonly Scheme[];
-const NAMES: Record<Scheme, string> = { dark: 'LX 263', light: 'LX 512' };
+const NAMES: Record<Scheme, string> = { dark: 'Dark', light: 'Light' };
 
 test.describe('axe sweep', () => {
   for (const path of PAGES) {
@@ -172,9 +172,7 @@ test.describe('axe sweep', () => {
           // The next scheme, as a visitor would switch to it; the colours settle (their
           // transitions are short) before the check.
           const before = SCHEMES[i - 1];
-          await page
-            .getByRole('button', { name: `Theme: ${NAMES[before]} (${before}). Switch theme` })
-            .click();
+          await page.getByRole('button', { name: `Theme: ${NAMES[before]}. Switch theme` }).click();
           await expect(page.locator('html')).toHaveAttribute('data-theme', scheme);
           await page.waitForTimeout(300);
         }

@@ -24,8 +24,6 @@ playwright/.cache/
 
 # Editors & OS
 .vscode/*
-!.vscode/extensions.json
-!.vscode/settings.json
 .idea/
 .DS_Store
 Thumbs.db
@@ -55,3 +53,17 @@ release/
 
 # An unzipped dev kit's own files: its npm cache, engine, model and browser (scripts/build-dev-kit.mjs)
 /offline/
+
+# Local instructions and working files
+AGENTS.md
+AGENTS.override.md
+.codex/
+/scripts/icons/logo.svg
+/scripts/fonts/newsreader-latin-opsz-normal.woff2
+/scripts/fonts/newsreader-latin-opsz-italic.woff2
+/scripts/fonts/OFL-Newsreader.txt
+/docs/assets/cover-light.png
+/docs/assets/cover-dark.png
+/docs/assets/social-light.png
+/docs/assets/social-dark.png
+/docs/assets/social.png

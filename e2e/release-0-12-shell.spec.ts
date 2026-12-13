@@ -162,9 +162,19 @@ test.describe('shell', () => {
       /^https:\/\//,
     );
     expect(await page.locator('meta[property="og:image"]').getAttribute('content')).toMatch(
-      /^https:\/\/.*icon-512\.png$/,
+      /^https:\/\/.*\/social\.png$/,
     );
-    expect(await page.locator('meta[name="twitter:card"]').getAttribute('content')).toBe('summary');
+    expect(await page.locator('meta[name="twitter:card"]').getAttribute('content')).toBe(
+      'summary_large_image',
+    );
+    await expect(page.locator('meta[property="og:image:width"]')).toHaveAttribute(
+      'content',
+      '1280',
+    );
+    await expect(page.locator('meta[property="og:image:height"]')).toHaveAttribute(
+      'content',
+      '640',
+    );
   });
 });
 

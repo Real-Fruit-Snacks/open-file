@@ -148,9 +148,17 @@ commit's deploy run to read it.
 
 Everything user-visible lives in [`src/site.config.ts`](../src/site.config.ts): the name, tagline,
 site and repository URLs and theme colours (the release notes read the site URL from there too).
-Replace `scripts/icons/logo.svg` and run `npm run icons:generate` for new icons (and
-`npm run screenshots` against a preview of the new build for the install dialog), then update the badge
-URLs at the top of `README.md` and the links in `.github/ISSUE_TEMPLATE/config.yml`.
+The icon master is `public/favicon.svg`. For artwork changes, put the
+[RFS brand kit](https://github.com/Real-Fruit-Snacks/rfs-brand) in a neighbouring `rfs-brand`
+folder or set `RFS_BRAND_ROOT` to its root. Install the kit’s Python requirements and the
+project’s Playwright Chromium. Run `npm run icons:generate` to update the browser icon,
+touch icon, monochrome badge, install sizes and three shortcuts. The Windows launcher
+uses the 512 px icon when packaged. No additional kit is needed for a normal app build.
+
+Run `python scripts/cover.py` to update both README covers and `public/social.png`.
+With a root production preview running, use `npm run screenshots` to regenerate all
+install views, `npm run readme:screenshots` for the guide and `npm run readme:art`
+for the animated lesson. Rebuild after changing the install screenshots.
 
 ## The offline copy
 

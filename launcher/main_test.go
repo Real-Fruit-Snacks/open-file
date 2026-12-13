@@ -313,3 +313,25 @@ func TestTheAddressIsLocalhost(t *testing.T) {
 		t.Errorf("%q", got)
 	}
 }
+func TestUnknownArgumentAndOutput(t *testing.T) {
+	withVersion(t, "1.2.3")
+	t.Setenv("NO_COLOR", "1")
+	var out, err bytes.Buffer
+	for _, test := range []struct {
+		args []string
+		code int
+		want string
+	}{
+		{[]string{"-h"}, 0, "Open File 1.2.3"},
+		{[]string{"folder"}, 2, "[x] Unexpected argument"},
+		{[]string{"-port", "-1"}, 2, "[x] Port -1"},
+		{[]string{"-app", t.TempDir()}, 1, "[x]"},
+	} {
+		out.Reset()
+		err.Reset()
+		code := run(test.args, &out, &err, nil)
+		if code != test.code || out.Len() != 0 || !strings.Contains(err.String(), test.want) || strings.Contains(err.String(), "\x1b") {
+			t.Fatalf("run %q = %d %q %q", test.args, code, out.String(), err.String())
+		}
+	}
+}

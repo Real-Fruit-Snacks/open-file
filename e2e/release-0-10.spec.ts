@@ -70,7 +70,7 @@ test.describe('colour scheme and board', () => {
     await page.goto('/settings');
     await page
       .getByRole('radiogroup', { name: 'Colour scheme' })
-      .getByRole('radio', { name: 'LX 263' })
+      .getByRole('radio', { name: 'Dark' })
       .click();
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
     await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute(

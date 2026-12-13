@@ -777,3 +777,22 @@ html:has(.live-bar) {
 .live-game__invite p {
   margin: 0;
 }
+
+.hub.hub--local {
+  grid-template-areas: 'computer' 'person';
+  align-items: stretch;
+}
+.hub--local .card {
+  display: flex;
+  flex-direction: column;
+}
+.hub--local .hub__actions {
+  margin-top: auto;
+  padding-top: 12px;
+}
+@media (min-width: 760px) {
+  .hub.hub--local {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-areas: 'computer person';
+  }
+}

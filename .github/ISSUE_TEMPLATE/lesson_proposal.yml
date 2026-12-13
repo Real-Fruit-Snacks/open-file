@@ -1,6 +1,6 @@
 name: Lesson proposal
 description: Propose a new lesson or corrections to an existing one.
-labels: [content, triage]
+labels: [enhancement]
 body:
   - type: input
     id: title

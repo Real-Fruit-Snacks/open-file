@@ -20,6 +20,7 @@ import {
   createReadStream,
   existsSync,
   mkdirSync,
+  mkdtempSync,
   readFileSync,
   readdirSync,
   rmSync,
@@ -27,6 +28,7 @@ import {
   utimesSync,
   writeFileSync,
 } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { basename, dirname, join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
@@ -175,30 +177,66 @@ cpSync(DIST, join(folder, 'app'), {
   filter: (path) => basename(path) !== '.nojekyll',
 });
 
-// The launchers, one per system, built the same way every time.
-for (const { goos, goarch, path } of LAUNCHERS) {
-  const out = join(folder, path);
-  mkdirSync(dirname(out), { recursive: true });
+// Build in a temporary directory so the generated icon stays out of source and release archives.
+const buildDir = mkdtempSync(join(tmpdir(), 'open-file-launcher-'));
+try {
+  for (const file of readdirSync(LAUNCHER)) {
+    if (/^(go\.mod|go\.sum|.*\.go)$/.test(file)) cpSync(join(LAUNCHER, file), join(buildDir, file));
+  }
+  const binaryVersion = version.replace(/[^\d.].*$/, '');
   execFileSync(
     'go',
     [
-      'build',
-      '-trimpath',
-      '-buildvcs=false',
-      '-ldflags',
-      `-s -w -buildid= -X main.version=${version}`,
-      '-o',
-      out,
-      '.',
+      'tool',
+      'go-winres',
+      'simply',
+      '--arch',
+      'amd64',
+      '--out',
+      'app',
+      '--icon',
+      join(DIST, 'icons/icon-512.png'),
+      '--product-name',
+      'Open File',
+      '--file-description',
+      'Open File offline chess',
+      '--original-filename',
+      'Start Open File.exe',
+      '--file-version',
+      binaryVersion,
+      '--product-version',
+      binaryVersion,
     ],
-    {
-      cwd: LAUNCHER,
-      stdio: 'inherit',
-      env: { ...process.env, CGO_ENABLED: '0', GOOS: goos, GOARCH: goarch, GOFLAGS: '' },
-    },
+    { cwd: buildDir, stdio: 'inherit' },
   );
-  chmodSync(out, 0o755);
-  console.log(`  ${path} (${goos}/${goarch})`);
+
+  // The launchers, one per system, built the same way every time.
+  for (const { goos, goarch, path } of LAUNCHERS) {
+    const out = join(folder, path);
+    mkdirSync(dirname(out), { recursive: true });
+    execFileSync(
+      'go',
+      [
+        'build',
+        '-trimpath',
+        '-buildvcs=false',
+        '-ldflags',
+        `-s -w -buildid= -X main.version=${version}`,
+        '-o',
+        out,
+        '.',
+      ],
+      {
+        cwd: buildDir,
+        stdio: 'inherit',
+        env: { ...process.env, CGO_ENABLED: '0', GOOS: goos, GOARCH: goarch, GOFLAGS: '' },
+      },
+    );
+    chmodSync(out, 0o755);
+    console.log(`  ${path} (${goos}/${goarch})`);
+  }
+} finally {
+  rmSync(buildDir, { recursive: true, force: true });
 }
 
 // The scripts that start the right launcher on macOS and Linux.

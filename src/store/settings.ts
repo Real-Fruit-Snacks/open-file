@@ -224,7 +224,7 @@ export interface SettingsState {
 
 export const DEFAULT_SETTINGS = {
   colorScheme: 'dark' as ColorScheme,
-  boardTheme: 'brown' as BoardTheme,
+  boardTheme: 'ice' as BoardTheme,
   pieceSet: 'classic' as PieceSet,
   showCoordinates: true,
   showLegalMoves: true,

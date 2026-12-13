@@ -56,6 +56,13 @@ func main() {
 func run(args []string, stdout, stderr io.Writer, stop <-chan os.Signal) int {
 	flags := flag.NewFlagSet("open-file", flag.ContinueOnError)
 	flags.SetOutput(stderr)
+	flags.Usage = func() {
+		fmt.Fprintf(stderr, "Open File %s · Offline chess\n\n", version)
+		fmt.Fprintln(stderr, "Usage: open-file [-app DIR] [-port N] [-no-browser] [-version]")
+		fmt.Fprintln(stderr, "Start the local chess app. Press Ctrl+C to stop.")
+		fmt.Fprintln(stderr)
+		flags.PrintDefaults()
+	}
 	port := flags.Int("port", 0, fmt.Sprintf("serve on this port only (default %d, or the next free one)", DefaultPort))
 	appDir := flags.String("app", "", "the app folder (default: the one that came with the launcher)")
 	noBrowser := flags.Bool("no-browser", false, "do not open the browser")
@@ -66,19 +73,23 @@ func run(args []string, stdout, stderr io.Writer, stop <-chan os.Signal) int {
 		}
 		return 2
 	}
+	if flags.NArg() != 0 {
+		fmt.Fprintf(stderr, "[x] Unexpected argument %q. Use -app to select a folder or -help for options.\n", flags.Arg(0))
+		return 2
+	}
 	if *showVersion {
 		fmt.Fprintln(stdout, version)
 		return 0
 	}
 	if *port < 0 || *port > 65535 {
-		fmt.Fprintf(stderr, "There is no port %d: choose one from 1 to 65535.\n", *port)
+		fmt.Fprintf(stderr, "[x] Port %d is out of range. Choose a port from 1 to 65535.\n", *port)
 		return 2
 	}
 
 	exe, _ := os.Executable()
 	dir, err := findApp(*appDir, exe)
 	if err != nil {
-		fmt.Fprintln(stderr, err)
+		fmt.Fprintln(stderr, "[x]", err)
 		return 1
 	}
 
@@ -87,7 +98,7 @@ func run(args []string, stdout, stderr io.Writer, stop <-chan os.Signal) int {
 		return alreadyRunning(running, *noBrowser, stdout, stderr)
 	}
 	if err != nil {
-		fmt.Fprintf(stderr, "Open File cannot start: %v.\n", err)
+		fmt.Fprintf(stderr, "[x] Open File cannot start: %v.\n", err)
 		if *port == 0 {
 			fmt.Fprintf(stderr, "Close the program that uses port %d, or start the launcher with -port and a free port\n(your progress is kept per address, so use the same port each time).\n", DefaultPort)
 		}
@@ -108,30 +119,30 @@ func run(args []string, stdout, stderr io.Writer, stop <-chan os.Signal) int {
 		}()
 	}
 
-	fmt.Fprintf(stdout, "Open File %s is running on this computer at\n\n    %s\n\n", version, url)
+	fmt.Fprintf(stdout, "[ok] Open File %s is running on this computer at\n\n    %s\n\n", version, url)
 	if *port == 0 && bound.Port != DefaultPort {
-		fmt.Fprintf(stdout, "(Port %d is in use by another program, so this time Open File is at port %d.\nYour browser keeps progress separately for each address: close that program and\nstart Open File again to get back to yours.)\n\n", DefaultPort, bound.Port)
+		fmt.Fprintf(stdout, "[!] Port %d is busy. This session uses port %d.\nYour progress is saved per address. To return to your usual profile,\nfree the original port and restart Open File.\n\n", DefaultPort, bound.Port)
 	}
 	if !*noBrowser {
 		if err := openBrowser(url); err != nil {
-			fmt.Fprintln(stdout, "Open that address in your browser.")
+			fmt.Fprintln(stdout, "[!] Could not start the browser. Open the address above.")
 		} else {
-			fmt.Fprintln(stdout, "It is opening in your browser.")
+			fmt.Fprintln(stdout, "[i] Opening the chessboard in your browser.")
 		}
 	}
-	fmt.Fprintln(stdout, "Keep this window open while you use it. Close the window, or press Ctrl+C, to stop.")
+	fmt.Fprintln(stdout, "[i] Close the window or press Ctrl+C when you finish playing.")
 
 	select {
 	case <-stop:
 	case err := <-failed:
-		fmt.Fprintf(stderr, "Open File stopped: %v\n", err)
+		fmt.Fprintf(stderr, "[x] Open File stopped: %v\n", err)
 		bound.Close()
 		return 1
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
 	defer cancel()
 	_ = server.Shutdown(ctx)
-	fmt.Fprintln(stdout, "\nOpen File has stopped.")
+	fmt.Fprintln(stdout, "\n[ok] Open File has stopped.")
 	return 0
 }
 
@@ -141,15 +152,15 @@ func run(args []string, stdout, stderr io.Writer, stop <-chan os.Signal) int {
 func alreadyRunning(r *Running, noBrowser bool, stdout, stderr io.Writer) int {
 	url := address(r.Port)
 	if r.Version != version {
-		fmt.Fprintf(stderr, "Open File %s is already running at %s, from another copy.\nClose that copy's window, then start this one (%s) again.\n", r.Version, url, version)
+		fmt.Fprintf(stderr, "[x] Open File %s is already running at %s, from another copy.\nClose that copy's window, then start this one (%s) again.\n", r.Version, url, version)
 		return 1
 	}
-	fmt.Fprintf(stdout, "Open File is already running at %s.\n", url)
+	fmt.Fprintf(stdout, "[i] Open File is already running at %s.\n", url)
 	if !noBrowser {
 		if err := openBrowser(url); err != nil {
-			fmt.Fprintln(stdout, "Open that address in your browser.")
+			fmt.Fprintln(stdout, "[!] Could not start the browser. Open the address above.")
 		} else {
-			fmt.Fprintln(stdout, "It is opening in your browser.")
+			fmt.Fprintln(stdout, "[i] Opening the chessboard in your browser.")
 		}
 	}
 	return 0

@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 /**
- * Renders the README's pictures (docs/screenshots/) from a production build: the hero — the
+ * Renders the guide's pictures (docs/screenshots/) from a production build: the hero — the
  * puzzle trainer on a laptop beside a game on a phone — and six tiles: game review, a lesson (the
  * coach answering a move), an
  * opening repertoire, progress, the arcade, and the boards and pieces. They are WebP, so the
- * README stays light.
+ * guide stays light.
  *
  *   npm run build && npm run preview          (in one terminal)
  *   npm run readme:screenshots                (in another)
@@ -18,7 +18,7 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { launchBrowser, seedLearner, toWebp } from './lib/screenshots.mjs';
+import { launchBrowser, seedLearner, toWebp, showReviewBesideBoard } from './lib/screenshots.mjs';
 
 /* global document -- these run inside the page */
 
@@ -240,24 +240,6 @@ async function progressSeed(page) {
     lastBackupAt: TODAY - 2 * DAY,
     lastBackupAttempts: attempts.length - 14,
   };
-}
-
-/** Hides the cards between the engine and the review, so the review shows beside the board. */
-async function showReviewBesideBoard(page) {
-  await page.evaluate(() => {
-    for (const card of document.querySelectorAll('.trainer__panel > *')) {
-      const text = card.textContent ?? '';
-      if (/Opening explorer|Position report|Copy FEN/.test(text) && !/Game review/.test(text)) {
-        card.style.display = 'none';
-      }
-    }
-    const trainer = document.querySelector('.trainer');
-    const header = document.querySelector('.shell__header');
-    if (trainer) {
-      const top = trainer.getBoundingClientRect().top + document.documentElement.scrollTop;
-      document.documentElement.scrollTop = top - (header?.offsetHeight ?? 60) - 20;
-    }
-  });
 }
 
 /** The square an arrow on a white-side board starts or ends on, from its SVG coordinates. */

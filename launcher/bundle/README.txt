@@ -1,7 +1,7 @@
-Open File: the offline copy
-===============================
+Open File · Offline chess
+=========================
 
-Version {{VERSION}}.
+Version {{VERSION}}
 
 Everything Open File needs is in this folder: the lessons, the 48,000
 puzzles, the engine (Stockfish 19, the full one included) and the human-like

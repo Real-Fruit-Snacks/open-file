@@ -95,10 +95,9 @@ Each is under the same permission notice, here with scalalib's copyright line:
 Vite, TypeScript, Vitest, Playwright, ESLint, Prettier and their dependencies — MIT/Apache-2.0 licensed.
 Run `npx license-checker --summary` for the full transitive list.
 
-The captions of the README's moving picture and the social card (`scripts/readme-art.mjs`) are set in
-[Newsreader](https://github.com/productiontype/Newsreader) by the Newsreader Project Authors, under
-the SIL Open Font License 1.1 (`scripts/fonts/OFL-Newsreader.txt`); the fonts are in `scripts/fonts/`
-and are not part of the site.
+The lesson animation uses the same Albert Sans family as the app. Windows release engineering
+uses [go-winres](https://github.com/tc-hib/go-winres) to embed the rook and product metadata.
+The distribution includes the Go runtime notice beside the launcher.
 
 ## Piece sets
 

@@ -4,7 +4,7 @@
   align-items: center;
   justify-content: center;
   gap: var(--space-2);
-  min-height: 40px;
+  min-height: 44px;
   /* The vertical padding only shows when a long label wraps onto a second line. */
   padding: 6px var(--space-4);
   border-radius: var(--radius-md);
@@ -41,19 +41,19 @@ a.btn:focus {
 }
 
 .btn--primary {
-  border: 0;
-  background-color: var(--steel);
-  background-image: var(--cta-bg);
-  background-origin: border-box;
-  background-clip: border-box;
-  color: #ffffff;
+  background: var(--rfs-primary);
+  border-color: var(--rfs-primary);
+  color: var(--rfs-on-primary);
+  font-weight: 700;
 }
-
 .btn--primary:hover:not(:disabled) {
-  background-color: var(--steel);
-  background-image: var(--cta-bg-hover);
-  filter: brightness(1.05);
-  color: #ffffff;
+  background: var(--rfs-primary-hover);
+  border-color: var(--rfs-primary-hover);
+  color: var(--rfs-on-primary);
+}
+.btn--primary:active:not(:disabled) {
+  background: var(--rfs-primary-press);
+  border-color: var(--rfs-primary-press);
 }
 
 .btn--secondary {
@@ -353,6 +353,19 @@ a.btn:focus {
 
 .choice span:first-of-type {
   flex: 1;
+  min-width: 0;
+}
+@media (max-width: 380px) {
+  .choice:has(> .badge) {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 6px 12px;
+    padding: 12px;
+  }
+  .choice > span.badge {
+    grid-column: 2;
+    justify-self: start;
+  }
 }
 
 /* A pill on a chosen option keeps its own background: an accent pill on the accent wash
@@ -541,7 +554,7 @@ a.btn:focus {
 .select,
 .textarea {
   width: 100%;
-  min-height: 40px;
+  min-height: 44px;
   padding: var(--space-2) var(--space-3);
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-md);
@@ -771,7 +784,7 @@ a.btn:focus {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  min-height: 40px;
+  min-height: 44px;
   padding: 6px 14px;
   border-radius: var(--radius-sm);
   font-size: 0.9rem;
@@ -826,6 +839,15 @@ a.btn:focus {
   }
 }
 
+@media (max-width: 359px) {
+  .tabs .tabs__tab {
+    grid-column: span 3;
+    padding-inline: 4px;
+  }
+  .tabs > .tabs__tab:last-child:nth-child(odd) {
+    grid-column: span 6;
+  }
+}
 /* ---------- Slider ---------- */
 .slider {
   display: flex;

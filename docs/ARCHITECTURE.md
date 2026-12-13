@@ -1223,7 +1223,7 @@ who are away.
   and SQLite, which the relay makes itself.
 - **The app's side.** `socket.ts` is a WebSocket that reconnects (1, 2, 4, 8, 15 seconds, at once
   when the device comes back online or into view) and pings every 25 seconds. `lobby.ts` keeps the
-  waiting room connected while the page shows, a game is posted or one is being joined, and lets
+  waiting room connected while the online lobby is open, a game is posted or one is being joined, and lets
   go two seconds after nothing needs it. A post keeps its id across reconnections, so a shared link
   stays good. With _Also look on Lichess_ it runs a Lichess seek beside it: the first pairing wins,
   the other post is withdrawn, and a game that slipped through on the other side is aborted.
@@ -1457,9 +1457,9 @@ warning gives way to a confirmation.
   code (the entry chunk plus what it imports statically, React aside) or the precache outgrows its
   limit; `scripts/lighthouse.mjs` audits five pages against floors for accessibility,
   best practices and SEO, a layout-shift ceiling and a performance floor.
-- **Visual snapshots.** `e2e/visual.spec.ts` compares the static pages pixel by pixel on desktop and
-  phone (baselines in `e2e/visual.spec.ts-snapshots/`, regenerated with `--update-snapshots` after a
-  deliberate design change); the CI job blocks a merge.
+- **Visual snapshots.** `e2e/visual.spec.ts` checks six screens in dark and light mode on desktop
+  and phone. After a deliberate design change, run `npm run e2e:visual -- --update-snapshots=all`
+  on Linux, inspect all 24 images in `e2e/visual.spec.ts-snapshots/` and rerun `npm run e2e:visual`.
 - **Dead code.** `npm run lint:dead` (knip, configured in `knip.json`) fails on files nothing imports,
   exports nothing uses and dependencies that are missing from or unused in `package.json`. A
   module that is loaded by path at build time (the lesson index generator) is listed as an entry.
@@ -1477,7 +1477,7 @@ warning gives way to a confirmation.
   destructive confirmations), and Glacial Steel (`--info`) marks informational notices. The base link
   rules are `:where()` rules, with no specificity, so a class's colours win. Big Shoulders Stencil,
   Albert Sans and Azeret Mono are bundled with the app (`src/styles/fonts.css`, under
-  `LICENSES/OFL-1.1.txt`), and the icon's master is `scripts/icons/logo.svg`.
+  `LICENSES/OFL-1.1.txt`), and the icon's master is `public/favicon.svg`.
 - **The test lab** (`src/features/lab/`) is for the checks no automation covers: sounds, haptics,
   installs and the feel of a real device.
 - **Engine verification:** `npm run lessons:verify` checks every lesson task — every move of its line —

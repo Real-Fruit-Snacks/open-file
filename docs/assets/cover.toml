@@ -1,22 +1,9 @@
-name        = "open-file"
+# Run python scripts/cover.py to draw the board and render all three files.
+name = "Open File"
 description = "Learn and play chess in your browser, offline"
 
 [panel]
-kind   = "flow"
-status = ["ok puzzle made offline from your game"]
-
-[panel.input]
-label = "Your Game"
-note  = "offline browser"
-chips = ["your games", "blunder"]
-tone  = "steel-ink"
-
-[panel.tool]
-label = "open-file"
-note  = "TypeScript"
-
-[panel.output]
-label = "Chess Trainer"
-note  = "local puzzle"
-chips = ["puzzle", "review", "play"]
-tone  = "mint"
+kind = "art"
+file = "chess.svg"
+file_light = "chess-light.svg"
+bleed = true

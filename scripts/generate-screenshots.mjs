@@ -16,13 +16,18 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { launchBrowser, OPERA_GAME, puzzleId, seedLearner, toWebp } from './lib/screenshots.mjs';
+import {
+  launchBrowser,
+  OPERA_GAME,
+  puzzleId,
+  seedLearner,
+  toWebp,
+  showReviewBesideBoard,
+} from './lib/screenshots.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const OUT = join(__dirname, '..', 'public', 'screenshots');
 const BASE = new URL(process.argv[2] ?? 'http://127.0.0.1:4173/');
-
-/* global window -- runs inside the page */
 
 const WIDE = { viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1 };
 const NARROW = {
@@ -52,13 +57,13 @@ const SHOTS = [
       await page.goto(new URL(`analyze#${fragment}`, BASE).href);
       await page.getByRole('button', { name: 'Review game' }).click();
       await page.locator('.evalgraph').first().waitFor({ timeout: 120_000 });
-      await page.evaluate(() => window.scrollTo(0, 0));
       await page
         .locator('.engine-status')
         .filter({ hasText: /depth (1[4-9]|2\d)/ })
         .waitFor({
           timeout: 120_000,
         });
+      await showReviewBesideBoard(page);
     },
   },
   {

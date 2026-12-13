@@ -1,5 +1,6 @@
 /**
- * The app's icon set as data: simple 24×24 line icons, one path each, drawn
+ * Shared actions use RFS Precision Silkscreen geometry. The chess-specific paths use the same grid.
+ * The app’s icon set as data: simple 24×24 line icons, one path each, drawn
  * with the current text colour. The page never loads this module at start-up:
  * the build puts every icon into index.html as an SVG sprite (see
  * scripts/lib/iconSprite.ts), and `<Icon>` draws one with `<use>`. Only the
@@ -90,7 +91,7 @@ export type IconName =
 export const ICONS: Record<IconName, IconShape> = {
   home: { d: 'M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z' },
   learn: {
-    d: 'M2 5a2 2 0 0 1 2-2h5a3 3 0 0 1 3 3 3 3 0 0 1 3-3h5a2 2 0 0 1 2 2v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 2 3 3 0 0 0-3-2H3a1 1 0 0 1-1-1zM12 6v14',
+    d: 'M12 20 9 18H3V4.5H9L12 6.5Z M12 20 15 18H21V4.5H15L12 6.5Z M17 5V10',
   },
   puzzles: {
     d: 'M10 3.5a2 2 0 0 1 4 0V5h3a1 1 0 0 1 1 1v3h1.5a2 2 0 0 1 0 4H18v3a1 1 0 0 1-1 1h-3v1.5a2 2 0 0 1-4 0V17H7a1 1 0 0 1-1-1v-3H4.5a2 2 0 0 1 0-4H6V6a1 1 0 0 1 1-1h3z',
@@ -101,7 +102,7 @@ export const ICONS: Record<IconName, IconShape> = {
   openings: { d: 'M4 4h3v16H4zM9 4h3v16H9zM14.5 4.6l2.9-.8 4.1 15.3-2.9.8z' },
   // A pawn: head, collar, bell and plinth.
   play: {
-    d: 'M12 3.2a2.8 2.8 0 1 0 0 5.6 2.8 2.8 0 0 0 0-5.6zM9.2 9.7h5.6M10.2 9.7c.3 3.5-.8 6.3-2.6 8.3h8.8c-1.8-2-2.9-4.8-2.6-8.3M7.6 18l-1.4 2.6h11.6L16.4 18',
+    d: 'M6 4.5H7.5L19.5 12 7.5 19.5H6Z',
   },
   analyze: { d: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM16 16l5 5' },
   progress: { d: 'M4 4v16h16M8 15l4-5 3 3 5-6' },
@@ -121,20 +122,20 @@ export const ICONS: Record<IconName, IconShape> = {
   sun: {
     d: 'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4',
   },
-  moon: { d: 'M20 14.5A8.5 8.5 0 0 1 9.5 4a7 7 0 1 0 10.5 10.5z' },
+  moon: { d: 'M20.25 14A8 8 0 0 1 10 3.75 8.5 8.5 0 1 0 20.25 14Z' },
   auto: { d: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zm0 3v12a6 6 0 0 0 0-12z' },
   more: {
     d: 'M5 10.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zm7 0a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zm7 0a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z',
     fill: true,
   },
-  'chevron-down': { d: 'M6 9l6 6 6-6' },
+  'chevron-down': { d: 'M5 9 11.25 15.25H12.75L19 9' },
   'chevron-left': { d: 'M15 6l-6 6 6 6' },
-  'chevron-right': { d: 'M9 6l6 6-6 6' },
+  'chevron-right': { d: 'M9 5 15.25 11.25V12.75L9 19' },
   'skip-back': { d: 'M18 6l-9 6 9 6zM6 6v12' },
   'skip-forward': { d: 'M6 6l9 6-9 6zM18 6v12' },
-  check: { d: 'M5 12.5l4.5 4.5L19 7' },
+  check: { d: 'M4 12.25 9.25 17.5 20 6.75' },
   circle: { d: 'M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16z' },
-  close: { d: 'M6 6l12 12M18 6L6 18' },
+  close: { d: 'M5 5 19 19 M19 5 5 19' },
   plus: { d: 'M12 5v14M5 12h14' },
   bookmark: { d: 'M6 3h12v18l-6-4-6 4z' },
   'bookmark-filled': { d: 'M6 3h12v18l-6-4-6 4z', fill: true },
@@ -155,8 +156,8 @@ export const ICONS: Record<IconName, IconShape> = {
   knight: {
     d: 'M7.6 18c.6-2.2 1.6-3.8 2.4-5.4-1.4 0-2.8-.3-3.8-1-1.3-.8-1.2-2-.2-2.8 1.8-1.6 3.8-2.8 5.8-3.8L13.6 3.2c.8 1.6 1.2 3.2 1.6 4.8 1.2 2.8 1.6 6.4 1.2 10M7.6 18h8.8l1.4 2.6H6.2L7.6 18M11 8.8h.01',
   },
-  'arrow-right': { d: 'M4 12h16M13 5l7 7-7 7' },
-  'arrow-left': { d: 'M20 12H4M11 5l-7 7 7 7' },
+  'arrow-right': { d: 'M3.5 12H4.25 M8.25 12H19 M13.5 5.5 20 12 13.5 18.5' },
+  'arrow-left': { d: 'M20.5 12H19.75 M15.75 12H5 M10.5 5.5 4 12 10.5 18.5' },
   'arrow-up': { d: 'M12 20V4M5 11l7-7 7 7' },
   'arrow-down': { d: 'M12 4v16M5 13l7 7 7-7' },
   // A flag on a pole: the end of a lesson that is not complete yet.
@@ -173,7 +174,7 @@ export const ICONS: Record<IconName, IconShape> = {
     d: 'M12 4v17M7 21h10M12 6L5 8M12 6l7 2M2 14l3-6 3 6a3 3 0 0 1-6 0zM16 14l3-6 3 6a3 3 0 0 1-6 0z',
   },
   ladder: { d: 'M7 3v18M17 3v18M7 7.5h10M7 12h10M7 16.5h10' },
-  shield: { d: 'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z' },
+  shield: { d: 'M12 3 20 6V11.5L18 16 12 20.75 6 16 4 11.5V6Z M12 7.5V15.75' },
   // A pawn with a plus: build your own army.
   army: {
     d: 'M9.5 4.5a2.2 2.2 0 1 0 0 4.4 2.2 2.2 0 0 0 0-4.4zM7.3 9.6h4.4M8.1 9.6c.2 2.8-.6 5-2 6.6h6.8c-1.4-1.6-2.2-3.8-2-6.6M6.1 16.2l-1.1 2.3h9l-1.1-2.3M18 4v6M15 7h6',
@@ -185,7 +186,7 @@ export const ICONS: Record<IconName, IconShape> = {
     d: 'M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7zM19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3H9a1.6 1.6 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8V9a1.6 1.6 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1z',
   },
   'eye-off': {
-    d: 'M3 3l18 18M10.6 10.6a2 2 0 0 0 2.8 2.8M9.9 5.2A10 10 0 0 1 12 5c5 0 8.5 3.5 10 7a12 12 0 0 1-2.6 3.6M6.5 6.5A12 12 0 0 0 2 12c1.5 3.5 5 7 10 7a9.6 9.6 0 0 0 4-.9',
+    d: 'M10.75 6.25H14L17 7.5 20.75 12 18.75 14.5M13.25 17.75H10L7 16.5 3.25 12 5.25 9.5 M4 4 20 20',
   },
   // A board with a second one behind it: several games at once.
   boards: {
@@ -231,7 +232,7 @@ export const ICONS: Record<IconName, IconShape> = {
   },
   // Two links of a chain: a link to share.
   link: {
-    d: 'M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1.2 1.2M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1.2-1.2',
+    d: 'M9 15 15 9 M10 8 14.5 3.5H18L20.5 6V9.5L16 14 M14 16 9.5 20.5H6L3.5 18V14.5L8 10',
   },
   // An open eye with its pupil: watching a game.
   eye: {
@@ -239,7 +240,7 @@ export const ICONS: Record<IconName, IconShape> = {
   },
   // A bell with its clapper below: notifications.
   bell: {
-    d: 'M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20.5a2 2 0 0 0 4 0M12 3v2',
+    d: 'M4.5 17V15.5L6 14V10A6 6 0 0 1 18 10V14L19.5 15.5V17Z M10.5 20.5H13.5',
   },
   // An envelope, its flap folded down: correspondence games.
   mail: {

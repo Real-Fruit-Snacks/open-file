@@ -44,6 +44,7 @@ function buttonClass({
 }: ButtonBaseProps & { className?: string }) {
   return [
     'btn',
+    variant === 'primary' && 'rfs-btn rfs-btn-beacon',
     `btn--${variant}`,
     size !== 'md' && `btn--${size}`,
     block && 'btn--block',
@@ -92,7 +93,7 @@ export function LinkButton({
   ...rest
 }: LinkButtonProps) {
   return (
-    <Link className={buttonClass({ variant, size, block, icon, className })} {...rest}>
+    <Link tabIndex={0} className={buttonClass({ variant, size, block, icon, className })} {...rest}>
       {children}
     </Link>
   );
@@ -627,7 +628,11 @@ export function Dialog({
   return (
     <dialog
       ref={ref}
-      className={['dialog', wide && 'dialog--wide', danger && 'dialog--danger']
+      className={[
+        'dialog rfs-dialog',
+        wide && 'dialog--wide',
+        danger && 'dialog--danger is-destructive',
+      ]
         .filter(Boolean)
         .join(' ')}
       aria-labelledby={titleId}
@@ -730,7 +735,7 @@ export function ConfirmDialog({
           </Button>
           <Button
             variant={danger ? 'danger' : 'primary'}
-            className={danger ? 'btn--danger-solid' : undefined}
+            className={danger ? 'btn--danger-solid rfs-btn-fault' : undefined}
             onClick={() => {
               onConfirm();
               close();
@@ -753,7 +758,7 @@ export function ConfirmDialog({
 export function Spinner({ label = 'Loading' }: { label?: string }) {
   return (
     <span className="row" role="status">
-      <span className="spinner" aria-hidden="true" />
+      <progress className="rfs-progress" aria-hidden="true" />
       <span className="small muted">{label}</span>
     </span>
   );
