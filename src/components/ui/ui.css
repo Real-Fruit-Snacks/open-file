@@ -397,6 +397,8 @@ a.btn:focus {
 }
 
 .dialog:modal {
+  /* A card's last child or a stack item can otherwise lose an auto margin. */
+  margin: auto;
   overscroll-behavior: contain;
 }
 
@@ -1188,6 +1190,26 @@ a.btn:focus {
 /* Backgrounds and shadows are dropped by the mode, so every state is drawn with
    system colours and borders instead. */
 @media (forced-colors: active) {
+  /* The app layer also styles hover and press. Keep the system pair in every state. */
+  .btn:is(.btn--primary, .btn--danger-solid):not(:disabled) {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+    border-color: ButtonBorder;
+  }
+
+  .btn:is(.btn--primary, .btn--danger-solid):not(:disabled):hover {
+    text-decoration: underline;
+    text-underline-offset: 0.22em;
+  }
+
+  .btn:disabled {
+    background: ButtonFace;
+    color: GrayText;
+    border-color: GrayText;
+    opacity: 1;
+  }
+
   .switch__track {
     forced-color-adjust: none;
     background: Canvas;
