@@ -222,7 +222,7 @@ if (fromWorktree) {
 // The npm packages: `npm ci` for each project into a cache of the kit's own, so the cache holds
 // exactly what an install on Windows fetches, downloaded fresh. Installed beside the kit, in
 // release/dev-kit-work/, for the licences and Playwright below.
-const cache = join(offline, 'npm-cache');
+const cache = join(work, 'npm-cache');
 for (const project of NPM_PROJECTS) {
   const at = join(work, project);
   mkdirSync(at, { recursive: true });
@@ -234,7 +234,17 @@ for (const project of NPM_PROJECTS) {
     stdio: 'inherit',
   });
 }
-console.log(`  offline/npm-cache/: ${megabytes(sizeOf(cache))}`);
+// npm also writes debug logs and machine-specific state to its cache root.
+// Ship only the package data and index that npm ci --offline reads.
+const packageStore = join(cache, '_cacache');
+const bundledCache = join(offline, 'npm-cache', '_cacache');
+mkdirSync(bundledCache, { recursive: true });
+for (const entry of readdirSync(packageStore, { withFileTypes: true })) {
+  if (entry.isDirectory() && /^(content|index)-v\d+$/.test(entry.name)) {
+    cpSync(join(packageStore, entry.name), join(bundledCache, entry.name), { recursive: true });
+  }
+}
+console.log(`  offline/npm-cache/: ${megabytes(sizeOf(bundledCache))}`);
 
 // The engine and the model, as the setup scripts pin them: from public/ when it holds them at
 // their checksums (CI's setup put them there), otherwise downloaded.

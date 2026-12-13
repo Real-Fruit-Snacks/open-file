@@ -72,6 +72,18 @@ jobs:
           & "$env:SystemRoot\System32\tar.exe" -xf $zip.FullName -C $into
           if ($LASTEXITCODE -ne 0) { exit 1 }
           $kit = (Get-ChildItem $into -Directory | Select-Object -First 1).FullName
+          $cache = Join-Path $kit 'offline\npm-cache'
+          $dirs = @(Get-ChildItem -Force -LiteralPath $cache)
+          if ($dirs.Count -ne 1 -or $dirs[0].Name -ne '_cacache') {
+            throw 'The offline cache contains files outside the npm package store.'
+          }
+          $parts = @(Get-ChildItem -Force -LiteralPath $dirs[0].FullName)
+          if ($parts.Count -lt 2 -or ($parts.Name -notmatch '^(content|index)-v\d+$')) {
+            throw 'Expected only package data and the offline index.'
+          }
+          $unwanted = Get-ChildItem -Force -File -Recurse -LiteralPath $kit |
+            Where-Object { $_.Name -in 'AGENTS.md', 'AGENTS.override.md' -or $_.Extension -eq '.log' }
+          if ($unwanted) { throw 'The kit contains local instructions or logs.' }
           "KIT=$kit" >> $env:GITHUB_ENV
           Write-Host "$($zip.Name): $([math]::Round($zip.Length / 1MB)) MiB, unzipped in $kit"
 
