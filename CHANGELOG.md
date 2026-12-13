@@ -6,6 +6,18 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- Open the Italian Game on the home screen to explore that position in analysis.
+- Choose **Connect to lobby** in Play to find opponents. Local games work without a lobby connection.
+- New profiles start with the Ice board. Existing board and piece choices stay in place.
+- Open File uses one rook design for browser tabs, installed apps and the Windows offline launcher.
+
+### Fixed
+
+- Keep the chessboard visible beside long game reviews on desktop.
+- Fit the puzzle level choices and Appearance tab on narrow phones.
+
 ## [0.32.3] - 2026-11-05
 
 Nothing changes in the app itself: each release now carries a dev kit too, to work on Open File

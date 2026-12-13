@@ -1,5 +1,8 @@
 dist
 sourcemaps
+# Shared brand kit, distributed as-is
+src/styles/rfs.css
+src/styles/rfs-components.css
 coverage
 playwright-report
 test-results

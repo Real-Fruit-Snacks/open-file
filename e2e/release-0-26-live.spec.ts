@@ -28,6 +28,7 @@ test.afterEach(async () => {
 /** Opens Play and waits for the waiting room to be connected. */
 async function waitingRoom(page: Page) {
   await page.goto('/play');
+  await page.getByTestId('connect-lobby').click();
   await expect(page.getByTestId('live-post')).toBeVisible();
   await expect(page.getByTestId('live-players')).toBeVisible();
 }

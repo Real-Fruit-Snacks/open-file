@@ -1,6 +1,10 @@
-# Open File Usage, Offline Copy & Hosting
+# Using Open File
 
-Overview of every section, screenshots, offline distribution, browser support, known issues, and self-hosting instructions for Open File. For deep reference see [FEATURES.md](FEATURES.md), [ARCHITECTURE.md](ARCHITECTURE.md), [DEPLOYMENT.md](DEPLOYMENT.md), and [CONTENT_GUIDE.md](CONTENT_GUIDE.md).
+[Start a lesson](https://real-fruit-snacks.github.io/open-file/learn) or choose **Play** to
+use the computer or take turns on the same device. Choose **Connect to lobby** for live
+games. Opening an invitation also connects to the online game.
+
+![Open File puzzle trainer and a phone running a game](screenshots/hero.webp)
 
 ## What's In It
 
@@ -14,6 +18,16 @@ Overview of every section, screenshots, offline distribution, browser support, k
 | **Sync**        | Phone, tablet and computer in step, with no account: a 12-word recovery phrase, and everything encrypted on the device before it leaves. Changes made offline are merged, not overwritten. Or keep in step with your Lichess account, both ways.                                                                                                                                               |
 | **Train**       | Coordinate, vision and endgame drills on a 41-rung ladder, "What's the threat?", sixteen opening repertoires trained with spaced repetition (or your own), eight endgame studies and 46 classic games to guess move by move.                                                                                                                                                                   |
 | **Arcade**      | Eleven games that are not puzzles: a simul against up to eight engines, Hand & Brain with Stockfish as your partner, a daily opening Wordle, Who Stands Better?, the Odds Ladder, Army Draft, Fortress, Engine Says, Blindfold, Arbiter and Ghost Knight.                                                                                                                                      |
+
+## Try a lesson
+
+In the smothered mate lesson, the coach explains why taking the queen fails.
+Take back the move, then try a double check with the knight.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/smothered-mate-dark.svg">
+  <img src="assets/smothered-mate-light.svg" width="100%" alt="After Nxd8+ fails, White tries Nh6+, Kh8, Qg8+, Rxg8 and Nf7 for smothered mate">
+</picture>
 
 ## Screenshots
 

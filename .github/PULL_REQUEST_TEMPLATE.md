@@ -19,6 +19,8 @@ Closes #
 - [ ] Chess content passes its engine check (`npm run lessons:verify`, `studies:verify`,
       `repertoires:verify` or `drills:verify`; the Content workflow runs them on this PR too)
 - [ ] Works with keyboard only and at a 320px-wide viewport
+- [ ] Light and dark previews show the same controls, including focus and hover states
+- [ ] Only source, tests, public documentation and required assets are in the change
 - [ ] No new runtime dependency, or the dependency is justified below
 
 ## Screenshots

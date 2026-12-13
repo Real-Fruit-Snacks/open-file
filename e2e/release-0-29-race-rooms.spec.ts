@@ -133,6 +133,7 @@ test('a race room: made from Play, joined by its link, raced by three, and raced
 
   // The host sets up a puzzle race on Play: a room for up to eight, rather than one opponent.
   await host.goto('/play');
+  await host.getByTestId('connect-lobby').click();
   await expect(host.getByTestId('live-players')).toBeVisible();
   await host.getByRole('button', { name: 'Play Puzzle race' }).click();
   const dialog = host.getByRole('dialog', { name: 'Puzzle race' });

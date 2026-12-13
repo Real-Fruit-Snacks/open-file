@@ -1,4 +1,5 @@
 import { StrictMode } from 'react';
+import { preload } from 'react-dom';
 import { createRoot } from 'react-dom/client';
 import { RouterProvider } from 'react-router/dom';
 import '@lichess-org/chessground/assets/chessground.base.css';
@@ -12,6 +13,10 @@ import { watchInputModality } from '@/lib/inputModality';
 import { createAppRouter } from '@/app/routes';
 import { applyColorScheme, applyPieceSet } from '@/app/theme';
 import { useSettings } from '@/store/settings';
+import { useProgress } from '@/store/progress';
+import { isReturningLearner } from '@/features/home/seenVersion';
+import dawn from '@/features/home/afterglow-light.webp';
+import dusk from '@/features/home/afterglow-dark.webp';
 
 // Capture the browser's install prompt before React mounts.
 setupInstallListeners();
@@ -21,6 +26,12 @@ warmUpAudioLater(() => useSettings.getState().sounds);
 watchInputModality();
 // Avoid a flash of the wrong theme.
 applyColorScheme(useSettings.getState().colorScheme);
+// Start loading the first-visit illustration alongside the lazy Home route.
+if (location.pathname === import.meta.env.BASE_URL && !isReturningLearner(useProgress.getState())) {
+  const light =
+    document.querySelector('meta[name="color-scheme"]')?.getAttribute('content') === 'light';
+  preload(light ? dawn : dusk, { as: 'image', fetchPriority: 'high' });
+}
 // Start fetching the chosen piece set's stylesheet before the first board renders.
 applyPieceSet(useSettings.getState().pieceSet);
 

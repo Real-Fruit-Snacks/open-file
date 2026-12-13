@@ -1,14 +1,16 @@
 name: README art
 
-# The moving picture at the top of the README (docs/assets/smothered-mate-*.svg) is a lesson
+# The moving picture in the user guide (docs/assets/smothered-mate-*.svg) is a lesson
 # played in the app, drawn by scripts/readme-art.mjs. This plays the lesson again in a production
-# build and fails when the coach's words or the moves no longer match the picture, so the README
+# build and fails when the coach's words or the moves no longer match the picture, so the guide
 # never shows a lesson the app no longer teaches. The pictures it drew are kept as an artifact,
 # ready to commit. Its own workflow, not a CI job, so a stale picture never holds up a deploy.
 on:
   pull_request:
     paths:
       - 'src/features/learn/**'
+      - 'src/styles/**'
+      - 'src/components/ui/**'
       - 'src/components/board/**'
       - 'scripts/readme-art.mjs'
       - 'scripts/lib/screenshots.mjs'
@@ -18,6 +20,8 @@ on:
     branches: [main]
     paths:
       - 'src/features/learn/**'
+      - 'src/styles/**'
+      - 'src/components/ui/**'
       - 'src/components/board/**'
       - 'scripts/readme-art.mjs'
       - 'scripts/lib/screenshots.mjs'
@@ -34,7 +38,7 @@ permissions:
 
 jobs:
   check:
-    name: The README's picture matches its lesson
+    name: The guide's picture matches its lesson
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:

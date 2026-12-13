@@ -147,6 +147,15 @@ test.describe('home', () => {
     await expect(board.locator('[data-square="a8"]')).not.toHaveClass(/miniboard__sq--dark/);
     // The d1 queen stands on its own colour: a light square.
     await expect(board.locator('[data-square="d1"]')).not.toHaveClass(/miniboard__sq--dark/);
+    await expect(board.locator('piece')).toHaveCount(32);
+    const opening = page.getByRole('link', { name: /Explore the Italian Game/ });
+    const position = new URL((await opening.getAttribute('href'))!, page.url());
+    expect(position.searchParams.get('fen')).toBe(
+      'r1bqk1nr/pppp1ppp/2n5/2b1p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4',
+    );
+    await opening.press('Enter');
+    await expect(page).toHaveURL(/\/analyze/);
+    await expect(page.locator('cg-board').first().locator('piece:not(.ghost)')).toHaveCount(32);
   });
 });
 

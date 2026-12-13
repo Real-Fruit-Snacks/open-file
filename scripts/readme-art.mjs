@@ -1,7 +1,6 @@
 #!/usr/bin/env node
 /**
- * Draws the moving picture at the top of the README, docs/assets/smothered-mate-light.svg and
- * smothered-mate-dark.svg, and the repository's social card, docs/assets/social.png, from a
+ * Draws the moving example in docs/USAGE.md (docs/assets/smothered-mate-*.svg) from a
  * production build:
  *
  *   npm run build && npm run preview          (in one terminal)
@@ -10,9 +9,8 @@
  * The picture is the first step of the lesson "Mating patterns every player should know", played
  * in the app as a learner might: the tempting Nxd8+ first, which the coach answers with Nxe6, the
  * take-back, then Nh6+ Kh8 Qg8+ Rxg8 Nf7#. Each screen is the app's own, captured in its light or
- * dark theme, under a caption set in Newsreader (scripts/fonts/, OFL) in the brand's Dayshift or
- * Nightshift colours. The screens are WebP inside an SVG that steps through them with CSS, which
- * GitHub plays inside a README <img>: the first whole, each after it only where it differs from
+ * dark theme, under a caption set in Albert Sans (OFL). The screens are WebP inside an SVG that steps through them with CSS, which
+ * GitHub plays inside a Markdown <img>: the first whole, each after it only where it differs from
  * the one before. Between two screens the piece that moves slides from its square to the next,
  * drawn with the app's own piece set. A reader who turns motion off sees the mate, still.
  *
@@ -56,23 +54,23 @@ const FADE = 160;
 /** At the end the first screen fades in again, over the last. */
 const LOOP_FADE = 700;
 
-/** RFS Cyclorama Dawn v2.1.0 themes (LX 263 Dark and LX 512 Light). */
+/** RFS Cyclorama Dawn v3.1.0 themes (LX 263 Dark and LX 512 Light). */
 const THEMES = {
   dark: {
     bg: '#050507',
     line: '#252834',
     text: '#F4F5F8',
     mute: '#B3B5C0',
-    ember: '#FF9254',
-    rule: 'linear-gradient(90deg, #74B8E8 0%, #1F547A 48%, #F06E2B 100%)',
+    beacon: '#FF9254',
+    rule: 'linear-gradient(90deg in oklab, #74B8E8 0%, #1F547A 48%, #F06E2B 100%)',
   },
   light: {
     bg: '#F5F7F9',
     line: '#CCD3DC',
     text: '#0D1016',
     mute: '#474D59',
-    ember: '#AD3D0A',
-    rule: 'linear-gradient(90deg, #18496B 0%, #1F547A 48%, #AD3D0A 100%)',
+    beacon: '#AD3D0A',
+    rule: 'linear-gradient(90deg in oklab, #18496B 0%, #1F547A 48%, #AD3D0A 100%)',
   },
 };
 
@@ -272,29 +270,16 @@ async function capture(browser, scheme) {
     shots.push(await page.screenshot({ type: 'png', clip: trainer }));
     words.push(await page.getByTestId('coach-log').textContent());
   }
-  // The board alone at the mate, for the social card.
-  const mate = await page.screenshot({ type: 'png', clip: board });
   await context.close();
-  return { shots, words, geometry, pieces, mate };
+  return { shots, words, geometry, pieces };
 }
 
 const dataUrl = (png, type = 'image/png') => `data:${type};base64,${png.toString('base64')}`;
 
-/** Newsreader, the captions' type, as CSS. */
+/** Reuse the same local face as the lesson. */
 async function fontFaces() {
-  const face = async (style, file) => {
-    const woff2 = (await readFile(join(ROOT, 'scripts', 'fonts', file))).toString('base64');
-    return `@font-face {
-    font-family: 'Newsreader';
-    font-style: ${style};
-    font-weight: 200 800;
-    src: url(data:font/woff2;base64,${woff2}) format('woff2');
-  }`;
-  };
-  return [
-    await face('normal', 'newsreader-latin-opsz-normal.woff2'),
-    await face('italic', 'newsreader-latin-opsz-italic.woff2'),
-  ].join('\n');
+  const font = await readFile(join(ROOT, 'src/styles/fonts/albert-sans-latin.woff2'));
+  return `@font-face {font-family:'Albert Sans';font-weight:400 700;src:url(${dataUrl(font, 'font/woff2')}) format('woff2');}`;
 }
 
 /** Where things land in the picture, in its CSS pixels. */
@@ -326,7 +311,7 @@ async function frame(page, theme, fonts, shot, place, caption, index) {
     background-size: 100% 3px;
     background-repeat: no-repeat;
     color: ${theme.text};
-    font-family: 'Newsreader', serif;
+    font-family: 'Albert Sans', sans-serif;
     font-optical-sizing: auto;
   }
   .head {
@@ -340,11 +325,11 @@ async function frame(page, theme, fonts, shot, place, caption, index) {
     justify-content: space-between;
     gap: 24px;
   }
-  .caption { font-size: 41px; line-height: 1; font-weight: 420; letter-spacing: -0.012em; }
-  .caption b { color: ${theme.ember}; font-weight: 560; }
+  .caption { font-size: 32px; line-height: 1.12; font-weight: 600; letter-spacing: -0.012em; }
+  .caption b { color: ${theme.beacon}; font-weight: 700; }
   .count {
     font-size: 21px;
-    font-style: italic;
+    font-weight: 500;
     color: ${theme.mute};
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
@@ -601,58 +586,13 @@ function fingerprintOf(words) {
     .slice(0, 16);
 }
 
-/** The social card, 1280 × 640: the name, the line, and the mate on the board, on Nightshift. */
-async function card(browser, fonts, board) {
-  const theme = THEMES.dark;
-  const context = await browser.newContext({ viewport: { width: 1280, height: 640 } });
-  const page = await context.newPage();
-  await page.setContent(`<!doctype html><style>
-  ${fonts}
-  html, body { margin: 0; }
-  body {
-    width: 1280px;
-    height: 640px;
-    box-sizing: border-box;
-    padding: 0 88px;
-    overflow: hidden;
-    display: grid;
-    grid-template-columns: 1fr 472px;
-    align-items: center;
-    gap: 56px;
-    background: ${theme.bg};
-    color: ${theme.text};
-    font-family: 'Newsreader', serif;
-    font-optical-sizing: auto;
-  }
-  h1 { margin: 0; font-size: 124px; line-height: 0.92; font-weight: 480; letter-spacing: -0.03em; }
-  p { margin: 30px 0 0; font-size: 40px; line-height: 1.16; color: ${theme.mute}; }
-  .mate { margin: 44px 0 0; font-size: 30px; font-style: italic; color: ${theme.text}; }
-  .mate b { color: ${theme.ember}; font-style: normal; font-weight: 560; }
-  img { display: block; width: 472px; border: 1px solid ${theme.line}; border-radius: 10px; }
-</style>
-<div>
-  <h1>open-file</h1>
-  <p>Learn and play chess<br>in your browser, offline</p>
-  <p class="mate"><b>Nf7#</b>&ensp;smothered mate</p>
-</div>
-<img src="${dataUrl(board)}" alt="">`);
-  await page.evaluate(() =>
-    Promise.all([document.fonts.ready, ...[...document.images].map((img) => img.decode())]),
-  );
-  const png = await page.screenshot({ type: 'png' });
-  await context.close();
-  return png;
-}
-
 async function main() {
   await mkdir(OUT, { recursive: true });
   const browser = await launchBrowser();
   const fonts = await fontFaces();
   const fingerprints = new Set();
-  let mateBoard;
   for (const scheme of ['light', 'dark']) {
-    const { shots, words, geometry, pieces: images, mate } = await capture(browser, scheme);
-    if (scheme === 'dark') mateBoard = mate;
+    const { shots, words, geometry, pieces: images } = await capture(browser, scheme);
     const fingerprint = fingerprintOf(words);
     fingerprints.add(fingerprint);
     const place = layout(geometry);
@@ -672,10 +612,6 @@ async function main() {
   if (fingerprints.size > 1) throw new Error('the light and dark runs saw different lessons');
   const [fingerprint] = fingerprints;
 
-  const png = await card(browser, fonts, mateBoard);
-  const cardFile = join(OUT, 'social.png');
-  await writeFile(cardFile, png);
-  console.log(`  ${relative(ROOT, cardFile)} (${Math.round(png.length / 1024)} KB)`);
   await browser.close();
 
   if (CHECK) {
@@ -683,12 +619,12 @@ async function main() {
     const saved = /fingerprint: (\w+)/.exec(committed)?.[1];
     if (saved !== fingerprint) {
       console.error(
-        `The README's picture shows another version of the lesson (fingerprint ${saved ?? 'none'}, ` +
+        `The guide's picture shows another version of the lesson (fingerprint ${saved ?? 'none'}, ` +
           `the app now ${fingerprint}). Draw it again with npm run readme:art and commit docs/assets/.`,
       );
       process.exit(1);
     }
-    console.log(`The README's picture matches the lesson (fingerprint ${fingerprint}).`);
+    console.log(`The guide's picture matches the lesson (fingerprint ${fingerprint}).`);
   }
 }
 

@@ -215,22 +215,22 @@ describe('SettingsPage', () => {
 
   it('offers the board and display preferences and keeps them', () => {
     renderAt('/settings');
-    // The colour schemes go by the brand's names, with a line that says which is which;
+    // The colour schemes go by their display names, with a line that says which is which;
     // notation shows a sample in the chosen style.
     const schemes = screen.getByRole('radiogroup', { name: 'Colour scheme' });
     expect(
       within(schemes)
         .getAllByRole('radio')
         .map((b) => b.textContent),
-    ).toEqual(['System', 'LX 263', 'LX 512']);
+    ).toEqual(['System', 'Dark', 'Light']);
     expect(
-      screen.getByText('LX 263 is matte dark, LX 512 is light. System follows your device.'),
+      screen.getByText('Dark is the default. System follows your device.'),
     ).toBeInTheDocument();
-    fireEvent.click(within(schemes).getByRole('radio', { name: 'LX 263' }));
+    fireEvent.click(within(schemes).getByRole('radio', { name: 'Dark' }));
     expect(useSettings.getState().colorScheme).toBe('dark');
-    fireEvent.click(within(schemes).getByRole('radio', { name: 'LX 512' }));
+    fireEvent.click(within(schemes).getByRole('radio', { name: 'Light' }));
     expect(useSettings.getState().colorScheme).toBe('light');
-    expect(within(schemes).getByRole('radio', { name: 'LX 512' })).toHaveAttribute(
+    expect(within(schemes).getByRole('radio', { name: 'Light' })).toHaveAttribute(
       'aria-checked',
       'true',
     );

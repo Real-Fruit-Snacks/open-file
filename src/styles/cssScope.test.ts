@@ -77,6 +77,11 @@ function closureOf(root: string): { modules: Set<string>; stylesheets: Set<strin
     if (chunkModules.has(current) || css.has(current)) continue;
     if (current.endsWith('.css')) {
       css.add(current);
+      // A global stylesheet can load other stylesheets, including named cascade layers.
+      for (const match of sources[current]!.matchAll(/^\s*@import\s+['"]([^'"]+)['"]/gm)) {
+        const nested = resolveImport(current, match[1]!);
+        if (nested?.endsWith('.css')) stack.push(nested);
+      }
       continue;
     }
     chunkModules.add(current);

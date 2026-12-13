@@ -5,6 +5,32 @@
  */
 import { chromium } from '@playwright/test';
 
+/** Frame the real review and board together in the app's scroll region. */
+export async function showReviewBesideBoard(page) {
+  const graph = page.locator('.evalgraph').first();
+  const scroller = page.locator('.shell__scroll');
+  const region = await scroller.boundingBox();
+  const chart = await graph.boundingBox();
+  await scroller.evaluate(
+    (node, top) => node.scrollBy({ top, behavior: 'instant' }),
+    chart.y - region.y - 165,
+  );
+  await page.evaluate(
+    () => new Promise((resolve) => globalThis.requestAnimationFrame(() => resolve())),
+  );
+  for (const item of [page.locator('cg-board').first(), graph]) {
+    const box = await item.boundingBox();
+    if (
+      !box ||
+      box.width < 100 ||
+      box.y < region.y - 1 ||
+      box.y + box.height > region.y + region.height + 1
+    ) {
+      throw new Error('Cannot frame both the board and the review. Check desktop layout.');
+    }
+  }
+}
+
 /** The Opera Game (Morphy v the Duke of Brunswick and Count Isouard, Paris 1858). */
 export const OPERA_GAME =
   '[Event "Paris"]\n[Site "Paris FRA"]\n[Date "1858.??.??"]\n[White "Paul Morphy"]\n' +

@@ -50,7 +50,7 @@ test.describe('board themes from Lichess', () => {
     await page.goto('/settings');
     const boards = page.getByRole('group', { name: 'Board theme' });
     await expect(boards.getByRole('button')).toHaveCount(28);
-    await expect(boards.getByRole('button', { name: 'Brown' })).toHaveAttribute(
+    await expect(boards.getByRole('button', { name: 'Ice' })).toHaveAttribute(
       'aria-pressed',
       'true',
     );

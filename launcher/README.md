@@ -19,6 +19,8 @@ the computer itself and opens it in the browser:
 - answering `GET /__open-file/launcher` with its name and version: a second start finds the
   running one there and opens it (or, for another version, asks for that one to be closed first).
 
+The Windows launcher uses the same rook as the installed app. Packaging uses the Go tool pinned in `go.mod`. Run `go mod download` in `launcher/` before packaging without a network connection. The launcher itself uses only the standard library.
+
 ```text
 open-file [-port N] [-app DIR] [-no-browser] [-version]
 ```

@@ -209,6 +209,10 @@ era, difficulty and what you have played; the search and filters are kept in the
 
 ## Play online
 
+In **Play**, choose **Connect to lobby** to see available games. Use **Leave lobby**
+to disconnect before posting a game. A direct invitation connects to its game.
+Computer games and pass and play work without entering the lobby.
+
 _Play_ (`/play`) is one page for every game, with no account: _Play a person_ (a game of chess at a
 tap, or _Invite a friend_), _Play the computer_ (a new game against the engine or the human-like
 opponent, or _Pass and play_ at one device, at `/play/computer`), the open games, the

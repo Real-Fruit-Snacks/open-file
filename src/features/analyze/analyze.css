@@ -54,6 +54,16 @@
   min-width: 0;
 }
 
+/* A long review scrolls beside the position. Leave the full page scrollable
+   when the board and its actions cannot fit below the header. */
+@media (min-width: 900px) and (min-height: 640px) {
+  .analyze__boardcol {
+    position: sticky;
+    top: var(--space-4);
+    align-self: start;
+  }
+}
+
 .analyze__under {
   display: flex;
   flex-direction: column;

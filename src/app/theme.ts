@@ -2,14 +2,11 @@ import { useEffect } from 'react';
 import { type ColorScheme, PIECE_SET_IDS, type PieceSet, useSettings } from '@/store/settings';
 import { siteConfig } from '@/site.config';
 
-/**
- * What the schemes are called: RFS Cyclorama Dawn's lux names for its two themes. LX 263 is matte
- * dark (the explicit default) and LX 512 is Alabaster Day (light); stored values stay 'dark' and 'light'.
- */
+/** Prefer ordinary colour names on controls. Storage keys are unchanged. */
 export const SCHEME_NAMES: Record<ColorScheme, string> = {
   system: 'System',
-  dark: 'LX 263',
-  light: 'LX 512',
+  dark: 'Dark',
+  light: 'Light',
 };
 
 /**

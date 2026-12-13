@@ -209,44 +209,9 @@ function isSectionActive(to: string, pathname: string, end?: boolean): boolean {
   return navSection(pathname) === to;
 }
 
-/** The mark: a rook on an open file, centered on a Cyclorama Dawn rising-wash tile ([dwg] rfs-06). */
+/** Use the same vector rook as the browser, including under a Pages prefix. */
 function Logo() {
-  return (
-    <svg viewBox="0 0 512 512" width="28" height="28" aria-hidden="true" focusable="false">
-      <defs>
-        <linearGradient id="rfs-of-h" x1="0%" y1="0%" x2="100%" y2="0%">
-          <stop offset="0%" stopColor="#133954" />
-          <stop offset="44%" stopColor="#1F547A" />
-          <stop offset="76%" stopColor="#CC5016" />
-          <stop offset="100%" stopColor="#F06E2B" />
-        </linearGradient>
-        <linearGradient id="rfs-of-f" x1="0%" y1="0%" x2="0%" y2="100%">
-          <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0" />
-          <stop offset="42%" stopColor="#FFFFFF" stopOpacity="0.07" />
-          <stop offset="76%" stopColor="#FFFFFF" stopOpacity="0.54" />
-          <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0.96" />
-        </linearGradient>
-        <mask id="rfs-of-m" maskContentUnits="objectBoundingBox">
-          <rect width="1" height="1" fill="url(#rfs-of-f)" />
-        </mask>
-      </defs>
-      <rect width="512" height="512" rx="112" fill="var(--logo-tile)" />
-      <rect
-        width="512"
-        height="512"
-        rx="112"
-        fill="url(#rfs-of-h)"
-        opacity="0.78"
-        mask="url(#rfs-of-m)"
-      />
-      <g fill="#f4f5f8" transform="translate(119.04 92) scale(1.1) translate(-132 -156)">
-        <path d="M176 156h36v28h22v-28h44v28h22v-28h36v64c0 8-6 14-14 14H190c-8 0-14-6-14-14z" />
-        <path d="M200 246h112l12 118H188z" />
-        <path d="M172 376h168c10 0 18 8 18 18v4c0 6-4 10-10 10H164c-6 0-10-4-10-10v-4c0-10 8-18 18-18z" />
-        <path d="M150 420h212c10 0 18 8 18 18v6c0 6-4 10-10 10H142c-6 0-10-4-10-10v-6c0-10 8-18 18-18z" />
-      </g>
-    </svg>
-  );
+  return <img src={import.meta.env.BASE_URL + 'favicon.svg'} width="34" height="34" alt="" />;
 }
 
 /** The active profile's name, shown only once a second profile exists. */
@@ -293,10 +258,7 @@ function ThemeToggle() {
   const update = useSettings((s) => s.update);
   // Round in the order Settings lists them: System, LX 263 (dark), LX 512 (light).
   const next = scheme === 'system' ? 'dark' : scheme === 'dark' ? 'light' : 'system';
-  const label =
-    scheme === 'system'
-      ? `Theme: ${SCHEME_NAMES.system}`
-      : `Theme: ${SCHEME_NAMES[scheme]} (${scheme})`;
+  const label = `Theme: ${SCHEME_NAMES[scheme]}`;
   const icon: IconName = scheme === 'system' ? 'auto' : scheme === 'light' ? 'sun' : 'moon';
   const onToggle = (ev: MouseEvent<HTMLButtonElement>) => {
     const swap = () => update({ colorScheme: next });
@@ -318,7 +280,8 @@ function ThemeToggle() {
     const r = ev.currentTarget.getBoundingClientRect();
     const x = r.left + r.width / 2;
     const y = r.top + r.height / 2;
-    const end = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
+    const end =
+      2 + Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
     const vt = doc.startViewTransition(swap);
     const animated = vt.ready.then(() => {
       document.documentElement.animate(
@@ -338,7 +301,7 @@ function ThemeToggle() {
       className="shell__iconbtn"
       onClick={onToggle}
       aria-label={`${label}. Switch theme`}
-      title={label}
+      title={`Switch to ${SCHEME_NAMES[next]}`}
     >
       <Icon name={icon} size={18} />
     </button>
@@ -445,6 +408,7 @@ function MoreMenu({
                   {group.items.map((item) => (
                     <li key={item.to}>
                       <NavLink
+                        tabIndex={0}
                         to={item.to}
                         className={({ isActive }) => `more__item${isActive ? ' is-active' : ''}`}
                         onClick={() => setOpen(false)}
@@ -574,12 +538,18 @@ export function Shell() {
   return (
     <div className={focus ? 'shell shell--focus' : 'shell'} data-focus={focus || undefined}>
       <PlatformHooks />
-      <a className="skip-link" href="#main" onClick={skipToContent}>
+      {/* WebKit can skip links when tabbing. Keep shell navigation in the normal tab order. */}
+      <a className="skip-link" tabIndex={0} href="#main" onClick={skipToContent}>
         Skip to content
       </a>
       <header className="shell__header">
         <div className="container shell__header-inner">
-          <NavLink to="/" className="shell__brand" aria-label={`${siteConfig.name} home`}>
+          <NavLink
+            to="/"
+            tabIndex={0}
+            className="shell__brand"
+            aria-label={`${siteConfig.name} home`}
+          >
             <Logo />
             <span>{siteConfig.name}</span>
           </NavLink>
@@ -589,6 +559,7 @@ export function Shell() {
               return (
                 <Link
                   key={item.to}
+                  tabIndex={0}
                   to={item.to}
                   className={`shell__navlink${active ? ' is-active' : ''}`}
                   aria-current={active ? 'page' : undefined}
@@ -702,6 +673,7 @@ export function Shell() {
           return (
             <Link
               key={item.to}
+              tabIndex={0}
               to={item.to}
               className={`shell__bottomlink${active ? ' is-active' : ''}`}
               aria-current={active ? 'page' : undefined}

@@ -29,12 +29,6 @@
   /* The status bar / notch strip is part of the header, so nothing scrolls under it. */
   padding-top: env(safe-area-inset-top, 0px);
   background: var(--bg);
-  background: color-mix(in oklab, var(--bg) 92%, transparent);
-  background-image: var(--horizon-rule);
-  background-size: 100% 2px;
-  background-repeat: no-repeat;
-  background-position: top left;
-  backdrop-filter: saturate(160%) blur(10px);
   border-bottom: 1px solid var(--border);
   /* Window Controls Overlay (installed desktop app) */
   padding-left: env(titlebar-area-x, 0);
@@ -62,15 +56,13 @@
   gap: var(--space-2);
   /* On a narrow phone the name gives way before the buttons do (see below). */
   min-width: 0;
-  /* Cyclorama Dawn display wordmark. */
-  font-family: var(--font-display);
+  font-family: var(--font-sans);
   font-weight: 700;
-  font-size: 1.35rem;
-  line-height: 1;
+  font-size: 1.125rem;
+  line-height: 1.1;
   color: var(--text);
   text-decoration: none;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
+  letter-spacing: -0.025em;
 }
 
 .shell__brand:hover {
@@ -78,7 +70,7 @@
 }
 
 /* The name shortens, the logo stays, and the link keeps its full name for screen readers. */
-.shell__brand svg {
+.shell__brand img {
   flex: none;
 }
 
@@ -102,7 +94,10 @@
 }
 
 .shell__navlink {
-  padding: 8px 12px;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 8px 10px;
   border-radius: var(--radius-md);
   color: var(--text-muted);
   text-decoration: none;
@@ -120,8 +115,9 @@
 }
 
 .shell__navlink.is-active {
-  color: var(--accent);
-  background: var(--accent-soft);
+  color: var(--text);
+  border-radius: 0;
+  box-shadow: inset 0 -2px var(--rfs-primary);
 }
 
 .shell__actions {

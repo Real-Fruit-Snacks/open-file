@@ -1,10 +1,9 @@
 import { useEffect, useMemo } from 'react';
 import { Link } from 'react-router';
-import type { Square } from 'chess.js';
+import { Chess, type Square } from 'chess.js';
 import { InstallBanner } from '@/app/InstallPrompt';
 import { isDarkSquare } from '@/components/board/keyboard';
 import {
-  Badge,
   Button,
   CardLink,
   LinkButton,
@@ -153,13 +152,15 @@ export default function HomePage() {
       ) : (
         <section className="hero">
           <div className="hero__text">
-            <Badge tone="accent">Free · Open source · Works offline</Badge>
-            <h1 className="hero__title">Learn chess at your own pace — whatever your level.</h1>
+            <div className="hero__eyebrow">Open File</div>
+            <h1 className="hero__title">
+              Learn chess
+              <br />
+              by playing
+            </h1>
             <p className="hero__lead">
-              {siteConfig.name} runs entirely in your browser: interactive lessons, rating-aware
-              puzzles, drills, an opening trainer, an engine and a human-like opponent to play
-              against and a full analysis board. No account, no ads, nothing to install unless you
-              want to.
+              Try a lesson, solve a puzzle or play against the computer. Get hints as you go and
+              review every move. No account needed.
             </p>
             <div className="row">
               <LinkButton variant="primary" size="lg" to="/learn">
@@ -170,9 +171,17 @@ export default function HomePage() {
               </LinkButton>
             </div>
           </div>
-          <div className="hero__art" aria-hidden="true">
+          <Link
+            tabIndex={0}
+            className="hero__art"
+            to={`/analyze?fen=${encodeURIComponent(ITALIAN_GAME)}`}
+            aria-label="Explore the Italian Game on the analysis board"
+          >
             <MiniBoard />
-          </div>
+            <span className="hero__opening">
+              Italian Game <Icon name="arrow-right" size={17} />
+            </span>
+          </Link>
         </section>
       )}
 
@@ -256,7 +265,7 @@ export default function HomePage() {
         <section className="home__welcome card" aria-labelledby="welcome-title">
           <div className="row row--between">
             <h2 id="welcome-title" style={{ margin: 0 }}>
-              New here? Three steps to get going
+              Your first three moves
             </h2>
             <Button size="sm" variant="ghost" onClick={dismissTour}>
               Dismiss
@@ -264,26 +273,25 @@ export default function HomePage() {
           </div>
           <ol className="home__steps">
             <li>
-              <strong>Set your level.</strong> Take the two-minute{' '}
-              <Link to="/placement">placement quiz</Link> to get a course and a starting puzzle
-              rating, or open <Link to="/puzzles">Puzzles</Link> and pick how much chess you have
-              played.
+              <strong>Set your level</strong> Take the two-minute{' '}
+              <Link to="/placement">placement quiz</Link> or choose your level in{' '}
+              <Link to="/puzzles">Puzzles</Link>.
             </li>
             <li>
-              <strong>Do the first lesson.</strong>{' '}
+              <strong>Learn the board</strong> Start with{' '}
               <Link to={`/learn/${LESSON_META[0]?.id ?? 'the-board'}`}>
                 {LESSON_META[0]?.title ?? 'The board'}
-              </Link>{' '}
-              takes a few minutes; every lesson ends with a move to find on the board.
+              </Link>
+              . Find the right move to finish the lesson.
             </li>
             <li>
-              <strong>Play a game.</strong> <Link to="/play/computer?level=1">Level 1</Link> makes
-              real mistakes, and you can take back moves and ask for hints while you learn.
+              <strong>Play a game</strong> Try <Link to="/play/computer?level=1">Level 1</Link>. Ask
+              for a hint or take back a move at any time.
             </li>
           </ol>
           <p className="small muted" style={{ margin: 0 }}>
-            Lessons, the engine and a first set of puzzles at every level work offline after the
-            first visit, and your progress stays on this device.
+            After the first visit, lessons, the engine and a starter set of puzzles work offline.
+            This device saves your progress.
           </p>
         </section>
       ) : null}
@@ -365,39 +373,11 @@ export default function HomePage() {
   );
 }
 
-/** Decorative static board for the hero: a plain CSS grid using chessground's piece sprites. */
+/** After 1.e4 e5 2.Nf3 Nc6 3.Bc4 Bc5. One position powers both the preview and the analysis link. */
+const ITALIAN_GAME = 'r1bqk1nr/pppp1ppp/2n5/2b1p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4';
+const italian = new Chess(ITALIAN_GAME);
+const pieceName = { k: 'king', q: 'queen', b: 'bishop', n: 'knight', r: 'rook', p: 'pawn' };
 function MiniBoard() {
-  const pieces: Record<string, string> = {
-    e1: 'king white',
-    d1: 'queen white',
-    f3: 'knight white',
-    c4: 'bishop white',
-    e4: 'pawn white',
-    a2: 'pawn white',
-    b2: 'pawn white',
-    c2: 'pawn white',
-    d2: 'pawn white',
-    f2: 'pawn white',
-    g2: 'pawn white',
-    h2: 'pawn white',
-    a1: 'rook white',
-    h1: 'rook white',
-    e8: 'king black',
-    d8: 'queen black',
-    c6: 'knight black',
-    f6: 'knight black',
-    c5: 'bishop black',
-    e5: 'pawn black',
-    a7: 'pawn black',
-    b7: 'pawn black',
-    c7: 'pawn black',
-    d7: 'pawn black',
-    f7: 'pawn black',
-    g7: 'pawn black',
-    h7: 'pawn black',
-    a8: 'rook black',
-    h8: 'rook black',
-  };
   const files = 'abcdefgh';
   const squares = [];
   for (let rank = 8; rank >= 1; rank--) {
@@ -405,7 +385,8 @@ function MiniBoard() {
       const key = `${files[f]}${rank}` as Square;
       // The same rule as the real boards: a1 is dark, h1 light.
       const dark = isDarkSquare(key);
-      const piece = pieces[key];
+      const man = italian.get(key);
+      const piece = man && `${pieceName[man.type]} ${man.color === 'w' ? 'white' : 'black'}`;
       squares.push(
         <div
           key={key}
@@ -418,7 +399,7 @@ function MiniBoard() {
     }
   }
   return (
-    <div className="miniboard cg-wrap" data-testid="hero-board">
+    <div className="miniboard cg-wrap" data-testid="hero-board" aria-hidden="true">
       {squares}
     </div>
   );
