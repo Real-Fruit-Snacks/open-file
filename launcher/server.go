@@ -10,6 +10,7 @@ import (
 	"path"
 	"strconv"
 	"strings"
+	"time"
 )
 
 // PingPath answers with the launcher's name and version, so a second start can
@@ -147,7 +148,14 @@ func serveFile(w http.ResponseWriter, r *http.Request, root fs.FS, name string, 
 		h.Set("Content-Security-Policy", "frame-ancestors 'none'")
 	}
 	if seeker, ok := f.(io.ReadSeeker); ok && status == http.StatusOK {
-		http.ServeContent(w, r, name, info.ModTime(), seeker)
+		modified := info.ModTime()
+		// These URLs survive upgrades. ZIP extraction dates can run backwards,
+		// leaving the browser on an old worker, app shell or install icon.
+		// Keep date checks for the large engine files and hashed bundles.
+		if !strings.Contains(name, "/") || strings.HasPrefix(name, "icons/") || strings.HasPrefix(name, "screenshots/") {
+			modified = time.Time{}
+		}
+		http.ServeContent(w, r, name, modified, seeker)
 		return
 	}
 	h.Set("Content-Length", strconv.FormatInt(info.Size(), 10))

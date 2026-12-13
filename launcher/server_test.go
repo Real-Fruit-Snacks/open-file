@@ -8,6 +8,7 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 )
 
 // app writes a small app folder (and a secret beside it, which must never be served).
@@ -23,6 +24,9 @@ func app(t *testing.T) string {
 		"engine/stockfish.wasm":     "\x00asm",
 		"maia/model.onnx":           "onnx",
 		"manifest.webmanifest":      "{}",
+		"sw.js":                     "self.clients.claim();",
+		"favicon.svg":               "<svg/>",
+		"favicon.ico":               "ico",
 		"puzzles/index.json":        "[]",
 		"icons/icon.png":            "png",
 		"docs/index.html":           "<title>docs</title>",
@@ -166,6 +170,18 @@ func TestNeverServesOutsideTheAppFolder(t *testing.T) {
 		resp := get(t, h, http.MethodGet, target)
 		if text := body(t, resp); strings.Contains(text, "secret") {
 			t.Errorf("%s served the secret beside the app folder", target)
+		}
+	}
+}
+
+func TestUpdatesSurviveOutOfOrderExtraction(t *testing.T) {
+	h := newHandler(app(t), "1.2.3")
+	// An older copy extracted later can leave a newer date in the browser.
+	later := time.Now().UTC().Add(time.Hour).Format(http.TimeFormat)
+	for _, target := range []string{"/", "/sw.js", "/favicon.svg", "/favicon.ico", "/icons/icon.png", "/screenshots/wide.webp", "/manifest.webmanifest"} {
+		resp := get(t, h, http.MethodGet, target, "If-Modified-Since", later)
+		if got := body(t, resp); resp.StatusCode != http.StatusOK || got == "" {
+			t.Errorf("%s returned %d, want the current copy", target, resp.StatusCode)
 		}
 	}
 }
