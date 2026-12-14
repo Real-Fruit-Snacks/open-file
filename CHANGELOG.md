@@ -8,6 +8,10 @@ All notable changes to this project are documented here. The format follows
 
 ## [0.33.1] - 2026-12-13
 
+### Changed
+
+- The rook now has three matching battlements and a single orange bevel. The same mark appears in the browser tab, on the home screen and in the Windows launcher.
+
 ### Fixed
 
 - Keep button labels readable in Windows contrast themes, including when you hover over a button or use the keyboard. This applies to the website, installed app and offline copy.
