@@ -4,7 +4,7 @@ Learn and play chess in your browser, offline
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/cover-dark.svg">
-  <img src="docs/assets/cover-light.svg" width="100%" alt="Open File. A rook on an open file overlooking an alpine lake">
+  <img src="docs/assets/cover-light.svg" width="100%" alt="Open File. An ivory rook moves along a sunlit file opposite a steel knight on the lakeside chessboard.">
 </picture>
 
 ## Start playing
