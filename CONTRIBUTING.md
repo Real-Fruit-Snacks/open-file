@@ -31,7 +31,7 @@ them locally, install them (`npx playwright install --with-deps firefox webkit`)
 
 ### What CI runs
 
-- **CI** (`.github/workflows/ci.yml`, every pull request and push to `main`):
+- **CI** (`.github/workflows/ci.yml`) runs on pull requests, pushes to `main`, nightly and on demand.
   - lint, the dead-code and dependency check, the format check, the typecheck, the unit tests with
     the coverage floor (`npm run test:coverage` fails below the thresholds in `vite.config.ts`) — the
     human-like opponent's model installed, so the test that runs it on real positions is not
@@ -48,9 +48,10 @@ them locally, install them (`npx playwright install --with-deps firefox webkit`)
     Chromium with its own launcher (`npm run e2e:offline`).
 
   A pull request that changes only documentation (Markdown, `docs/`, the issue and PR templates)
-  skips the builds, the browsers and the audits. Pull requests and pushes allow two retries per
-  end-to-end test; the nightly run fails when a test needed one (`PLAYWRIGHT_FAIL_ON_FLAKY=1`), so a
-  flaky test is reported every day until it is fixed.
+  skips the builds, the browsers and the audits. Pull requests and pushes test the launcher on
+  Apple silicon and allow two retries per browser test. Nightly and manual runs use an Intel Mac
+  and fail if any browser test needs a retry (`PLAYWRIGHT_FAIL_ON_FLAKY=1`). To check a nightly
+  fix, choose **Actions → CI → Run workflow** on the branch you want to test.
 
 - **Content** (`.github/workflows/content.yml`): the Stockfish checks of the chess content —
   `lessons:verify`, `studies:verify`, `repertoires:verify` and `drills:verify` — whenever a pull

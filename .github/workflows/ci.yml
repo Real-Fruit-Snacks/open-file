@@ -4,8 +4,8 @@ on:
   push:
     branches: [main]
   pull_request:
+  # Manual runs use the nightly settings so a maintainer can reproduce a failure on demand.
   workflow_dispatch:
-  # Nightly on main: the same jobs, and a test that only passes on a retry fails the run.
   schedule:
     - cron: '17 3 * * *'
 
@@ -173,8 +173,8 @@ jobs:
           PROJECT: ${{ matrix.project }}
           SHARD: ${{ matrix.shard }}/${{ matrix.shards }}
           WORKERS: ${{ matrix.workers }}
-          # Pull requests and pushes keep two retries; the nightly run fails on any flaky test.
-          PLAYWRIGHT_FAIL_ON_FLAKY: ${{ github.event_name == 'schedule' && '1' || '0' }}
+          # Nightly and manual runs fail if any test needed a retry.
+          PLAYWRIGHT_FAIL_ON_FLAKY: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && '1' || '0' }}
 
       # Passed or failed, every shard's results go into the merged report. A re-run replaces them.
       - name: Upload blob report
@@ -232,7 +232,12 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
+        # The launcher ships for both Mac architectures. Keep Apple silicon on changes
+        # and use the Intel pool for nightly checks when arm64 capacity is scarce.
+        os:
+          - ubuntu-latest
+          - windows-latest
+          - ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && 'macos-26-intel' || 'macos-latest' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
