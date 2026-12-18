@@ -928,6 +928,30 @@ a.btn:focus {
   }
 }
 
+/* A transformed dialog anchors fixed children to its own edges. Give its live
+   region a row below the actions so a persistent notice cannot cover them. */
+.dialog > .toasts:not(:empty) {
+  position: static;
+  transform: none;
+  flex: none;
+  width: auto;
+  max-height: 35dvh;
+  padding: 0 var(--space-3) var(--space-3);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  pointer-events: auto;
+}
+
+.dialog > .toasts .toast {
+  flex: none;
+  flex-wrap: wrap;
+}
+
+.dialog > .toasts .toast__body {
+  flex-basis: 9rem;
+  overflow-wrap: anywhere;
+}
+
 .toast {
   pointer-events: auto;
   display: flex;

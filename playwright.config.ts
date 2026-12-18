@@ -67,8 +67,8 @@ export default defineConfig({
   expect: { timeout: 15_000 },
   fullyParallel: false,
   forbidOnly: !!process.env.CI,
-  // Retries keep a pull request from failing on one unlucky run; the nightly CI run
-  // sets PLAYWRIGHT_FAIL_ON_FLAKY=1, so a test that only passed on a retry fails there.
+  // Nightly and manual CI runs set PLAYWRIGHT_FAIL_ON_FLAKY=1 so a retry
+  // cannot hide an intermittent failure.
   retries: process.env.CI ? 2 : 0,
   failOnFlakyTests: process.env.PLAYWRIGHT_FAIL_ON_FLAKY === '1',
   // One at a time by default (a two-core machine gains nothing from two). CI's Chromium shards

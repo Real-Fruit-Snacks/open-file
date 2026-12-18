@@ -80,6 +80,24 @@ test.describe('shell', () => {
     expect(await page.evaluate(() => getComputedStyle(document.body).overflow)).not.toBe('hidden');
   });
 
+  test('a pending update leaves dialog actions reachable', async ({ page }) => {
+    await seed(page);
+    await page.goto('/settings/lab');
+    // Reproduce an update arriving just before a confirmation, without waiting for a new build.
+    await page.getByRole('button', { name: 'Update prompt' }).click();
+    const open = page.getByTestId('open-dialog');
+    await open.press('Enter');
+    const dialog = page.getByRole('dialog', { name: 'A dialog' });
+    const reload = dialog.getByRole('button', { name: 'Reload now' });
+    await expect(reload).toBeVisible();
+    const confirm = dialog.getByRole('button', { name: 'Confirm' });
+    // Both buttons must work at the same time, even when the update never expires.
+    await reload.click({ trial: true, timeout: 5000 });
+    await confirm.click({ timeout: 5000 });
+    await expect(dialog).toBeHidden();
+    await expect(page.getByRole('button', { name: 'Reload now' })).toBeVisible();
+  });
+
   test('toasts carry their tone and sit in a permanent live region', async ({ page }) => {
     await seed(page);
     await page.goto('/settings/lab');
