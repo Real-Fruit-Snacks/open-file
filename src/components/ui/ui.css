@@ -869,6 +869,7 @@ a.btn:focus {
   .tabs__tab {
     grid-column: span 2;
     min-width: 0;
+    gap: 4px;
     padding: 6px 4px;
   }
 
