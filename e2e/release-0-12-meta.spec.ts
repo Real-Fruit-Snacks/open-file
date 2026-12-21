@@ -136,6 +136,20 @@ test.describe('content security policy', () => {
 });
 
 test.describe('base path and service worker', () => {
+  for (const route of ['puzzles', 'openings']) {
+    test(`a first visit to /${route} opens the app in the data directory`, async ({
+      page,
+      baseURL,
+    }) => {
+      await seed(page);
+      const response = await page.goto(route);
+      // A Pages build needs a real HTML file here, before a worker controls the page.
+      if (basePath(baseURL) !== '/') expect(response?.status()).toBe(200);
+      expect(response?.headers()['content-type']).toMatch(/^text\/html/);
+      await expect(page.locator('main h1').first()).toHaveText(new RegExp(`^${route}$`, 'i'));
+    });
+  }
+
   test('a deep link boots the app under the base path, and an unknown one says not found', async ({
     page,
     baseURL,

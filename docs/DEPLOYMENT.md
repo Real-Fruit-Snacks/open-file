@@ -16,7 +16,9 @@ a push to `main`, and on demand. It:
   when it can),
 - builds with `VITE_BASE_PATH` taken from `actions/configure-pages` — `/` for `user.github.io`
   repositories, `/<repo>/` for project sites,
-- keeps the build's source maps as a workflow artifact (`sourcemaps-<commit>`, 90 days) — they are
+- copies the built app to `puzzles/index.html` and `openings/index.html` so links and shortcuts
+  open the chessboard even when a data file such as `puzzles/index.json` shares the directory,
+- keeps the build's source maps as a workflow artifact (`sourcemaps-<commit>`, 30 days) — they are
   never deployed,
 - uploads `dist/` and deploys it with `actions/deploy-pages`.
 

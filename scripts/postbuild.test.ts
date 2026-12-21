@@ -58,6 +58,26 @@ describe('postbuild', () => {
     expect(existsSync(join(dist, 'assets', 'index-abc.js'))).toBe(true);
   });
 
+  it('gives Pages routes an HTML index and leaves the data and portable paths intact', async () => {
+    const dist = join(work, 'site');
+    const maps = join(work, 'site-maps');
+    const shell = '<script type="module" src="/open-file/assets/main.js"></script>';
+    for (const route of ['puzzles', 'openings']) mkdirSync(join(dist, route), { recursive: true });
+    writeFileSync(join(dist, 'index.html'), shell);
+    const data = join(dist, 'puzzles', 'index.json');
+    writeFileSync(data, '{"count":48000}');
+
+    await postbuild({ dist, maps });
+    expect(existsSync(join(dist, 'puzzles', 'index.html'))).toBe(false);
+    expect(existsSync(join(dist, 'openings', 'index.html'))).toBe(false);
+
+    await postbuild({ dist, maps, pages: true });
+    for (const route of ['puzzles', 'openings']) {
+      expect(readFileSync(join(dist, route, 'index.html'), 'utf8')).toBe(shell);
+    }
+    expect(readFileSync(data, 'utf8')).toBe('{"count":48000}');
+  });
+
   it('refuses to run before a build', async () => {
     await expect(postbuild({ dist: join(work, 'nothing'), maps: join(work, 'm') })).rejects.toThrow(
       /run `vite build` first/,

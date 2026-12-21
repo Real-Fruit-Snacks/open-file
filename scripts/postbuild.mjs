@@ -3,8 +3,8 @@
  * Post-build steps for GitHub Pages.
  *
  * 1. `404.html` — Pages serves this file for any unknown path. Making it a copy
- *    of `index.html` lets deep links such as /puzzles or /learn/forks boot the
- *    SPA, which then reads the URL and renders the right route.
+ *    of `index.html` lets deep links such as /learn/forks boot the SPA.
+ *    Routes that share a directory with data need their own HTML index.
  * 2. `.nojekyll` — tells Pages not to run Jekyll, which would otherwise ignore
  *    files and folders that start with an underscore (Vite's asset hashes can
  *    produce those) and slow down deployments.
@@ -47,12 +47,13 @@ async function filesBelow(dir) {
 
 /**
  * Runs the post-build steps on `dist` and returns what it did.
- * @param {{ dist?: string, root?: string, maps?: string }} [options]
+ * @param {{ dist?: string, root?: string, maps?: string, pages?: boolean }} [options]
  */
 export async function postbuild({
   dist = join(ROOT, 'dist'),
   root = ROOT,
   maps = join(ROOT, 'sourcemaps'),
+  pages = false,
 } = {}) {
   try {
     await stat(join(dist, 'index.html'));
@@ -61,6 +62,13 @@ export async function postbuild({
   }
 
   await copyFile(join(dist, 'index.html'), join(dist, '404.html'));
+  // Pages resolves /puzzles/ to index.json before considering 404.html.
+  // Give both data directories that are also routes the same built app shell.
+  if (pages) {
+    for (const route of ['puzzles', 'openings']) {
+      await copyFile(join(dist, 'index.html'), join(dist, route, 'index.html'));
+    }
+  }
   await writeFile(join(dist, '.nojekyll'), '');
   for (const [source, target] of LICENCE_FILES) {
     await copyFile(join(root, source), join(dist, target));
@@ -81,7 +89,9 @@ const invokedDirectly =
   process.argv[1] !== undefined && resolve(process.argv[1]) === fileURLToPath(import.meta.url);
 
 if (invokedDirectly) {
-  postbuild()
+  // configure-pages also sets GITHUB_PAGES for sites hosted at the root.
+  const pages = process.env.GITHUB_PAGES === 'true' || (process.env.VITE_BASE_PATH || '/') !== '/';
+  postbuild({ pages })
     .then(({ licences, maps }) => {
       console.log(
         `postbuild: wrote dist/404.html, dist/.nojekyll, ${licences.map((f) => `dist/${f}`).join(', ')}` +
