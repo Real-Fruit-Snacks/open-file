@@ -22,9 +22,9 @@ a push to `main`, and on demand. It:
   never deployed,
 - uploads `dist/` and deploys it with `actions/deploy-pages`.
 
-Every action in the workflows is pinned to a commit SHA, with its version in a comment; Dependabot
-moves the pins. First deploys can take a minute to propagate. The site URL is shown on the workflow's
-summary page.
+Each action is pinned to a commit SHA. When updating an action, review the new commit and update
+the version comment alongside the pin. The workflow summary links to the site. A first deployment
+can take a minute to appear.
 
 The deployed site is about 235 MB, nearly all of it the full engine's two builds (99 MB each) and
 the human-like opponent's model and runtime (25 MB). A visitor downloads a full engine only after
