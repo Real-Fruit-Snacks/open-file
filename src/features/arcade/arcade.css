@@ -42,6 +42,20 @@
   line-height: 1.3;
 }
 
+@container app (width < 21rem) {
+  .arcade-card__head {
+    flex-wrap: wrap;
+  }
+
+  .arcade-card__heading {
+    flex-basis: 5.5rem;
+  }
+
+  .arcade-card__head .badge {
+    white-space: normal;
+  }
+}
+
 .arcade-card__tagline,
 .arcade-card__more,
 .arcade-card__trains {

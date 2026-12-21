@@ -144,7 +144,9 @@ export default function PuzzlesPage() {
     if (!refocusStripRef.current) return;
     refocusStripRef.current = false;
     const frame = requestAnimationFrame(() => {
-      stripRef.current?.querySelector<HTMLElement>('[role="radio"][aria-checked="true"]')?.focus();
+      stripRef.current
+        ?.querySelector<HTMLElement>('[role="radio"][aria-checked="true"]')
+        ?.focus({ preventScroll: true });
     });
     return () => cancelAnimationFrame(frame);
   }, [mode]);
@@ -169,7 +171,7 @@ export default function PuzzlesPage() {
             value={puzzleId ? null : mode}
             onChange={(m) => {
               refocusStripRef.current = !!stripRef.current?.contains(document.activeElement);
-              void navigate(m === 'rated' ? '/puzzles' : `/puzzles/${m}`);
+              void navigate(m === 'rated' ? '/puzzles' : `/puzzles/${m}`, { state: 'puzzle-mode' });
             }}
             options={[
               { value: 'rated', label: 'Rated' },
@@ -1153,7 +1155,10 @@ function PuzzleAbout({
           }
         >
           <Icon name={bookmarked ? 'bookmark-filled' : 'bookmark'} size={16} />{' '}
-          {bookmarked ? 'Bookmarked' : 'Bookmark'}
+          <span className="puzzle-bookmark__label">
+            <span aria-hidden={bookmarked}>Bookmark</span>
+            <span aria-hidden={!bookmarked}>Bookmarked</span>
+          </span>
         </Button>
       </div>
       {own ? (

@@ -1,4 +1,4 @@
-# Run python scripts/cover.py to draw the board and render all three files.
+# Run python scripts/cover.py to draw the board, the two covers, stills and link preview.
 name = "Open File"
 description = "Learn and play chess in your browser, offline"
 

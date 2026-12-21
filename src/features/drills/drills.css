@@ -227,6 +227,11 @@
   max-width: 72ch;
 }
 
+.ladder__groups .badge {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
 .drill-card--done {
   border-color: color-mix(in oklab, var(--success) 45%, var(--border));
 }

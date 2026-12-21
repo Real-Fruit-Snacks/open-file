@@ -38,6 +38,7 @@
 }
 .hero__text {
   min-width: 0;
+  container-type: inline-size;
 }
 .hero__eyebrow {
   display: flex;
@@ -63,7 +64,7 @@
 .hero .hero__title {
   margin: 16px 0;
   font-family: var(--font-display);
-  font-size: clamp(2.7rem, 10.4vw, 4.25rem);
+  font-size: min(clamp(2.7rem, 10.4vw, 4.25rem), 29cqi);
   line-height: 1;
   letter-spacing: 0.012em;
   font-weight: 800;
@@ -165,7 +166,7 @@
       var(--landscape) calc(50% + 16vw - 119px) center / auto max(100%, 45vw) no-repeat;
   }
   .hero .hero__title {
-    font-size: clamp(3.15rem, 5.7vw, 4.8rem);
+    font-size: min(clamp(3.15rem, 5.7vw, 4.8rem), 29cqi);
   }
   .hero__art {
     width: min(24vw, 286px);

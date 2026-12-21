@@ -1,3 +1,9 @@
+/* Switch navigation on available space at the reader's chosen text size.
+   The app can change its own rem size independently of the viewport. */
+#root {
+  container: app / inline-size;
+}
+
 .shell {
   height: 100dvh;
   overflow: hidden;
@@ -116,7 +122,6 @@
 
 .shell__navlink.is-active {
   color: var(--text);
-  border-radius: 0;
   box-shadow: inset 0 -2px var(--rfs-primary);
 }
 
@@ -188,6 +193,7 @@
   flex-direction: column;
   overflow-y: auto;
   overflow-x: hidden;
+  scrollbar-gutter: stable;
   overscroll-behavior-y: contain;
   scroll-padding-top: var(--space-3);
   scroll-padding-bottom: var(--space-3);
@@ -197,6 +203,14 @@
 
 .shell:has(dialog[open]) .shell__scroll {
   overflow-y: hidden;
+}
+
+/* Once the 1,200px content column fits with room on each side, balance
+   the gutter so the column still lines up with the fixed header. */
+@media (min-width: 1240px) {
+  .shell__scroll {
+    scrollbar-gutter: stable both-edges;
+  }
 }
 
 /* ---------- Main ---------- */
@@ -287,7 +301,10 @@
   line-height: 1;
 }
 
-@media (min-width: 900px) {
+@container app (min-width: 900px) and (min-width: 56.25rem) {
+  .shell__header-inner {
+    max-width: max(var(--content-max), 70rem);
+  }
   .shell {
     /* The bottom bar is not shown: nothing needs to make room for it. */
     --bottom-nav-height: 0px;
@@ -317,15 +334,29 @@
 /* A window just wide enough for the header's links leaves no room for the install button
    (Settings → App and Home's banner still offer it), and at first not for the name either: the
    logo stands for it. */
-@media (min-width: 900px) and (max-width: 1199px) {
+@container app (width < 1200px) or (width < 75rem) {
   .shell__install {
     display: none;
   }
 }
 
-@media (min-width: 900px) and (max-width: 1079px) {
+@container app (width >= 900px) and (width >= 56.25rem) and (width < 67.5rem) {
   .shell__brand span {
     display: none;
+  }
+}
+
+@container app (width < 14rem) {
+  .shell__brand {
+    font-size: min(1.125rem, 9vw);
+  }
+
+  .shell__bottomnav {
+    grid-template-columns: 1fr 1fr 1.32fr 0.82fr 1fr;
+  }
+
+  .shell__bottomlink {
+    font-size: min(0.75rem, 6.4vw);
   }
 }
 

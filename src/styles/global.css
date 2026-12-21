@@ -185,6 +185,11 @@ kbd {
     max(var(--space-4), env(safe-area-inset-left, 0px));
 }
 
+/* Keep long names and translated content in their own column. */
+.shell__main {
+  overflow-wrap: anywhere;
+}
+
 .stack > * + * {
   margin-top: var(--space-4);
 }
@@ -300,6 +305,7 @@ kbd {
 
 /* Positioned, for the overlays and pickers laid over the board. */
 .trainer__board {
+  --eval-width: max(28px, 1.75rem);
   position: relative;
   display: flex;
   gap: var(--space-2);
@@ -313,10 +319,10 @@ kbd {
 /*
  * The eval bar stands beside the playing surface, not beside the coordinate
  * gutter below it: its bottom margin is the board's gutter (5.5 % of the board's
- * width), worked out from this container minus the 28px bar and the 8px gap.
+ * width), worked out from this container minus the scaled bar and the gap.
  */
 .trainer__board:has(.board--coords) > .evalbar {
-  margin-bottom: clamp(16px, calc(5.5cqw - 1.98px), 24px);
+  margin-bottom: clamp(16px, calc((100cqw - var(--eval-width) - var(--space-2)) * 0.055), 24px);
 }
 
 .trainer__board .board {
@@ -377,16 +383,16 @@ kbd {
    bottom navigation. `page-header--lean` also drops the description, on pages
    that explain themselves further down (Play, Puzzles, Analyze, the arcade). */
 @media (max-width: 599px) and (orientation: portrait) {
-  main:has(.trainer) .page-header {
+  main:has(.trainer, .puzzle-modes) .page-header {
     padding: var(--space-3) 0 var(--space-2);
   }
 
-  main:has(.trainer) .page-header h1 {
+  main:has(.trainer, .puzzle-modes) .page-header h1 {
     font-size: 1.35rem;
     margin: 0 0 2px;
   }
 
-  main:has(.trainer) .page-header--lean p:not(.card__eyebrow) {
+  main:has(.trainer, .puzzle-modes) .page-header--lean p:not(.card__eyebrow) {
     display: none;
   }
 }

@@ -123,6 +123,7 @@
 
 .diagnostics__row {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
   gap: var(--space-3);
@@ -136,6 +137,8 @@
 /* A long value (why the engine runs on one thread) wraps rather than widening the card. */
 .diagnostics__row dd .badge {
   white-space: normal;
+  overflow-wrap: anywhere;
+  max-width: 100%;
   text-align: right;
 }
 

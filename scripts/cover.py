@@ -164,19 +164,21 @@ def main():
             sky = KIT / f"docs/assets/cover-art{suffix}.svg"
             # Leave the sun clear of the notches between the battlements.
             landscape = sky.read_text(encoding="utf8")
-            # Keep the flock inside the crop at both aspect ratios.
-            landscape = landscape.replace(
-                '<g class="birds"', '<g class="birds" transform="translate(-367 16)"'
-            )
+            # The whole flock clears both the raised crown and the knight's ears.
+            group = '<g class="birds"'
+            if landscape.count(group) != 1:
+                raise ValueError(f"Check the flock placement in {sky.name}")
+            landscape = landscape.replace(group, group + ' transform="translate(-321 30)"')
             background = f'<g transform="translate(37 0)">{landscape}</g>'
             drawing = background + finishes() + "".join(board()) + knight() + rook()
             (work / f"chess{suffix}.svg").write_text(drawing, encoding="utf8")
         subprocess.run([sys.executable, "-X", "utf8", str(KIT / "tools/make-cover.py"),
                         str(work / "cover.toml"), "--out", str(work)], check=True)
-        for item in ("cover-dark.svg", "cover-light.svg"):
-            shutil.copyfile(work / item, ASSETS / item)
+        for mode in ("dark", "light"):
+            shutil.copyfile(work / f"cover-{mode}.svg", ASSETS / f"cover-{mode}.svg")
+            shutil.copyfile(work / f"cover-{mode}.png", ASSETS / f"cover-{mode}-still.png")
         shutil.copyfile(work / "social-dark.png", ROOT / "public/social.png")
-    print("[ok] Updated dark and light covers and public/social.png")
+    print("[ok] Updated both covers, their still frames and public/social.png")
 
 
 if __name__ == "__main__":

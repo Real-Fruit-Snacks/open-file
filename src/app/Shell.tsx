@@ -439,10 +439,13 @@ function MoreMenu({
  * Forward restores the saved scroll offset for each history entry.
  */
 function useShellScroll(scrollRef: RefObject<HTMLDivElement | null>) {
-  const { key, hash } = useLocation();
+  const location = useLocation();
+  const { key, hash, pathname } = location;
+  const chosePuzzleMode = location.state === 'puzzle-mode';
   const navType = useNavigationType();
   const positions = useRef(new Map<string, number>());
   const activeKey = useRef(key);
+  const previousPath = useRef(pathname);
 
   useEffect(() => {
     const el = scrollRef.current;
@@ -455,10 +458,21 @@ function useShellScroll(scrollRef: RefObject<HTMLDivElement | null>) {
   useLayoutEffect(() => {
     const el = scrollRef.current;
     if (!el) return;
+    // Filters replace the address, and the puzzle mode strip changes the route.
+    // Keep the last recorded position even if a short loading state temporarily
+    // reduced the scroll range before this effect ran.
+    const keep =
+      navType !== NavigationType.Pop &&
+      !hash &&
+      ((previousPath.current === pathname && navType === NavigationType.Replace) ||
+        chosePuzzleMode);
+    const offsetKey = keep ? activeKey.current : key;
+    previousPath.current = pathname;
     activeKey.current = key;
 
-    if (navType === NavigationType.Pop) {
-      const saved = positions.current.get(key) ?? 0;
+    if (navType === NavigationType.Pop || keep) {
+      const saved = positions.current.get(offsetKey) ?? (keep ? el.scrollTop : 0);
+      positions.current.set(key, saved);
       el.scrollTop = saved;
       if (saved <= 0) return;
       let done = false;
@@ -496,7 +510,7 @@ function useShellScroll(scrollRef: RefObject<HTMLDivElement | null>) {
     }
 
     el.scrollTop = 0;
-  }, [key, hash, navType, scrollRef]);
+  }, [key, hash, pathname, chosePuzzleMode, navType, scrollRef]);
 }
 
 export function Shell() {

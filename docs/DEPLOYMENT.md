@@ -58,7 +58,7 @@ the new version at the visitor's next in-app navigation.
 ### Releases
 
 Bump `version` in `package.json` and `package-lock.json`. Add a matching `CHANGELOG.md`
-section and run `node scripts/release-notes.mjs --check v0.33.1` with the new tag to review the notes.
+section and run `node scripts/release-notes.mjs --check v0.33.2` with the new tag to review the notes.
 
 To publish under your own GitHub account, wait for **CI** on main and run **Dev kit** on
 that same commit. Download the `offline-copy` and `windows-dev-kit` artifacts. Each contains
@@ -152,13 +152,16 @@ commit's deploy run to read it.
 Everything user-visible lives in [`src/site.config.ts`](../src/site.config.ts): the name, tagline,
 site and repository URLs and theme colours (the release notes read the site URL from there too).
 The icon master is `public/favicon.svg`. For artwork changes, put the
-[RFS brand kit](https://github.com/Real-Fruit-Snacks/rfs-brand) in a neighbouring `rfs-brand`
+[RFS brand kit 3.3.2](https://github.com/Real-Fruit-Snacks/rfs-brand/tree/v3.3.2) in a neighbouring `rfs-brand`
 folder or set `RFS_BRAND_ROOT` to its root. Install the kit’s Python requirements and the
 project’s Playwright Chromium. Run `npm run icons:generate` to update the browser icon,
 touch icon, monochrome badge, install sizes and three shortcuts. The Windows launcher
 uses the 512 px icon when packaged. No additional kit is needed for a normal app build.
 
-Run `python scripts/cover.py` to update both README covers and `public/social.png`.
+Run `python scripts/cover.py` to update both README covers, their reduced-motion stills
+and `public/social.png`. Run `npm run home:art` for both first-visit landscapes. Check the
+five birds against the rook's full movement and the Italian Game board on a phone and a desktop.
+Keep the single orange bevel and three battlements when making changes to the app icon.
 With a root production preview running, use `npm run screenshots` to regenerate all
 install views, `npm run readme:screenshots` for the guide and `npm run readme:art`
 for the animated lesson. Rebuild after changing the install screenshots.

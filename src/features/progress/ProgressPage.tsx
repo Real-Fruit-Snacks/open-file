@@ -435,20 +435,22 @@ function RatingScalesCard({ rating, rd }: { rating: number; rd: number }) {
         site uses its own scale. As a rough guide, a puzzle rating of {formatRating(rating)}
         {isProvisional({ rd }) ? ' (still provisional)' : ''} corresponds to about:
       </p>
-      <table className="history" data-testid="rating-scales">
-        <tbody>
-          {rows.map((row) => (
-            <tr key={row.site}>
-              <td>{row.site}</td>
-              <td className="num">
-                {row.range
-                  ? formatRange(row.range, siteConfig.locale)
-                  : `below ${formatCount(1000, siteConfig.locale)}`}
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+      <ScrollRegion label="Rating comparisons">
+        <table className="history" data-testid="rating-scales">
+          <tbody>
+            {rows.map((row) => (
+              <tr key={row.site}>
+                <td>{row.site}</td>
+                <td className="num">
+                  {row.range
+                    ? formatRange(row.range, siteConfig.locale)
+                    : `below ${formatCount(1000, siteConfig.locale)}`}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </ScrollRegion>
       <p className="small faint" style={{ margin: '8px 0 0' }}>
         Treat these as ±150 at best. The mapping follows the published comparisons between Lichess
         puzzle and game ratings, Lichess and chess.com, and online and FIDE ratings for club

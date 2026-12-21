@@ -1,6 +1,6 @@
 {
   "name": "open-file",
-  "version": "0.33.1",
+  "version": "0.33.2",
   "private": true,
   "description": "Learn and play chess in your browser, offline",
   "license": "GPL-3.0-or-later",
@@ -40,6 +40,7 @@
     "engine:analyse": "node scripts/analyse-position.mjs",
     "drills:verify": "node scripts/verify-drills.mjs",
     "icons:generate": "node scripts/generate-icons.mjs",
+    "home:art": "node scripts/home-art.mjs",
     "screenshots": "node scripts/generate-screenshots.mjs",
     "readme:screenshots": "node scripts/readme-screenshots.mjs",
     "readme:art": "node scripts/readme-art.mjs",

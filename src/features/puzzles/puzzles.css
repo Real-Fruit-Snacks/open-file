@@ -103,10 +103,18 @@
   border-color: var(--border-strong);
 }
 
-/* "Bookmark" is a plain-text button until pressed: its words line up with the theme pills when
-   it wraps under them, and with the card's edge beside them. */
-.puzzle-bookmark.btn--ghost {
-  margin-inline: calc(-1 * var(--space-3));
+/* The two states share the footprint of the longer label, even when it wraps. */
+.puzzle-bookmark__label {
+  display: grid;
+  font-weight: 700;
+}
+
+.puzzle-bookmark__label > span {
+  grid-area: 1 / 1;
+}
+
+.puzzle-bookmark__label [aria-hidden='true'] {
+  visibility: hidden;
 }
 
 /* The puzzle modes wrap onto a second row wherever one row is too narrow for them (as every
@@ -129,6 +137,17 @@
 
   .puzzle-modes .segmented__option {
     padding-inline: 4px;
+  }
+}
+
+/* Make room for longer mode names as the user's text size increases. */
+@container app (width < 20rem) {
+  .puzzle-modes .segmented {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .puzzle-modes .segmented__option:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
   }
 }
 
@@ -186,7 +205,7 @@
 
 .rush__hud {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 5rem), 1fr));
   gap: var(--space-3);
   align-items: start;
 }

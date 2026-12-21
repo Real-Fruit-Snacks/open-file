@@ -54,7 +54,7 @@ const FADE = 160;
 /** At the end the first screen fades in again, over the last. */
 const LOOP_FADE = 700;
 
-/** RFS Cyclorama Dawn v3.1.0 themes (LX 263 Dark and LX 512 Light). */
+/** RFS Cyclorama Dawn v3.3.2 themes (LX 263 Dark and LX 512 Light). */
 const THEMES = {
   dark: {
     bg: '#050507',
