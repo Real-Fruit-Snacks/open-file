@@ -8,6 +8,11 @@
   border-color: var(--success);
 }
 
+.study-card .badge {
+  max-width: 100%;
+  white-space: normal;
+}
+
 .study__moves {
   margin: 8px 0 0;
   word-break: break-word;

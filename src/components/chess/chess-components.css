@@ -1,8 +1,8 @@
 /* ---------- Eval bar ---------- */
 .evalbar {
   position: relative;
-  width: 28px;
-  flex: 0 0 28px;
+  width: var(--eval-width);
+  flex: 0 0 var(--eval-width);
   border-radius: var(--radius-sm);
   background: var(--eval-black);
   /* Outlined so the bar stands out from a dark page background (non-text contrast). */

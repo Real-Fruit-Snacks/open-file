@@ -537,6 +537,8 @@ a.btn:focus {
 /* ---------- Form controls ---------- */
 .field {
   display: flex;
+  min-width: 0;
+  max-width: 100%;
   flex-direction: column;
   gap: var(--space-1);
 }
@@ -566,9 +568,44 @@ a.btn:focus {
 
 .select {
   cursor: pointer;
+  min-width: 0;
+  text-overflow: ellipsis;
+}
+
+.select-box {
+  display: block;
+  font-size: 1rem;
+  min-width: 0;
+}
+
+.select-box__labels {
+  display: none;
 }
 
 @supports (appearance: base-select) {
+  .select-box,
+  .select-box__labels {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .select-box__labels,
+  .select-box__labels > span,
+  .select-box .select {
+    grid-area: 1 / 1;
+    min-width: 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    line-height: 1.25;
+  }
+
+  .select-box__labels {
+    visibility: hidden;
+    padding: var(--space-2) var(--space-3);
+    padding-inline-end: calc(var(--space-3) + 1.5em);
+    border: 1px solid transparent;
+  }
+
   .select,
   .select::picker(select) {
     appearance: base-select;
@@ -579,15 +616,17 @@ a.btn:focus {
     align-items: center;
     justify-content: space-between;
     flex-wrap: nowrap;
-    white-space: nowrap;
     gap: 0.5rem;
   }
 
   .select::picker-icon {
+    width: 1em;
+    flex-shrink: 0;
     color: var(--steel-ink);
   }
 
   .select::picker(select) {
+    max-width: calc(100vw - 24px);
     margin-block-start: 4px;
     padding: 4px;
     border-radius: var(--radius-md);
@@ -597,6 +636,8 @@ a.btn:focus {
   }
 
   .select option {
+    white-space: normal;
+    overflow-wrap: anywhere;
     padding: 6px 10px;
     border-radius: var(--radius-sm);
     color: var(--text);
@@ -731,7 +772,9 @@ a.btn:focus {
   font-size: 0.875rem;
   font-weight: 600;
   color: var(--text-muted);
-  white-space: nowrap;
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
 }
 
 .segmented__option[aria-checked='true'] {
@@ -759,7 +802,7 @@ a.btn:focus {
   }
 }
 
-/* Phones: wrapped options share the width (eight puzzle modes never fit on one line). */
+/* Phones: wrapped options share the width. */
 @media (max-width: 599px) {
   .segmented__option {
     flex: 1 1 auto;
@@ -792,7 +835,12 @@ a.btn:focus {
   font-size: 0.9rem;
   font-weight: 600;
   color: var(--text-muted);
-  white-space: nowrap;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.tabs__tab svg {
+  flex: none;
 }
 
 .tabs__tab:hover {
@@ -821,7 +869,7 @@ a.btn:focus {
   .tabs__tab {
     grid-column: span 2;
     min-width: 0;
-    padding: 6px 8px;
+    padding: 6px 4px;
   }
 
   /* Two, four or five tabs: the pairs (the last two of five) take half the row each. */
@@ -850,6 +898,17 @@ a.btn:focus {
     grid-column: span 6;
   }
 }
+/* At large text sizes the names need more room than a three-column grid. */
+@container app (width < 25.5rem) {
+  .tabs {
+    display: flex;
+  }
+
+  .tabs__tab {
+    flex: 1 1 auto;
+  }
+}
+
 /* ---------- Slider ---------- */
 .slider {
   display: flex;

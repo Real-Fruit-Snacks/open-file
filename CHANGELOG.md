@@ -6,6 +6,18 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.33.2] - 2026-12-20
+
+### Fixed
+
+- Switch puzzle modes on a phone without the controls jumping when a board appears or disappears.
+- Keep your place when filtering lessons and classic games or returning to the first Settings tab.
+- Read Settings, puzzle choices and rating comparisons with enlarged text on narrow screens.
+
+### Changed
+
+- The first-visit landscape and both covers use the updated Afterglow illustration. The README shows a still image when you prefer reduced motion.
+
 ## [0.33.1] - 2026-12-13
 
 ### Changed

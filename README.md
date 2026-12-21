@@ -3,8 +3,10 @@
 Learn and play chess in your browser, offline
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/cover-dark.svg">
-  <img src="docs/assets/cover-light.svg" width="100%" alt="Open File. An ivory rook moves along a sunlit file opposite a steel knight on the lakeside chessboard.">
+  <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: light)" srcset="docs/assets/cover-light-still.png">
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/assets/cover-dark-still.png">
+  <source media="(prefers-color-scheme: light)" srcset="docs/assets/cover-light.svg">
+  <img src="docs/assets/cover-dark.svg" width="100%" alt="Open File. An ivory rook faces a steel knight on a lakeside chessboard. Sunlight marks the open file.">
 </picture>
 
 ## Start playing

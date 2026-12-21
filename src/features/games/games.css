@@ -14,7 +14,7 @@
 /* The two selects side by side when they fit at full length, the switch on a line of its own. */
 .games__filters {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11.875rem), 1fr));
   gap: var(--space-3);
   align-items: end;
 }

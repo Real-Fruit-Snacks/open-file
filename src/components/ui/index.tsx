@@ -1,5 +1,6 @@
 import {
   type ButtonHTMLAttributes,
+  Children,
   cloneElement,
   type ComponentProps,
   Fragment,
@@ -267,8 +268,25 @@ export function Field({
   );
 }
 
+// A native picker can wrap its current label at large text sizes. Stack the
+// actual options in one hidden grid cell so the tallest one sizes every state.
+function optionLabels(children: ReactNode): ReactNode {
+  return Children.map(children, (option) => {
+    if (!isValidElement<{ children: ReactNode }>(option)) return null;
+    const label = option.props.children;
+    return option.type === 'option' ? <span>{label}</span> : optionLabels(label);
+  });
+}
+
 export function Select(props: SelectHTMLAttributes<HTMLSelectElement>) {
-  return <select className="select" {...props} />;
+  return (
+    <span className="select-box">
+      <span className="select-box__labels" aria-hidden="true">
+        {optionLabels(props.children)}
+      </span>
+      <select className="select" {...props} />
+    </span>
+  );
 }
 
 export function Input({ className, ...props }: ComponentProps<'input'>) {
