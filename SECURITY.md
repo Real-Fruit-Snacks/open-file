@@ -201,9 +201,9 @@ study:write`, and `board:play` for live games on Lichess (optional: the sync wor
 
 The Stockfish binaries are downloaded from a pinned GitHub release and verified against SHA-256
 checksums recorded in `scripts/setup-engine.mjs`; a mismatch aborts the build. Dependencies are locked
-with integrity hashes and updated through Dependabot with grouped pull requests, reviewed before
-merging. Every GitHub Action is pinned to a commit SHA (Dependabot moves the pins), CI and the deploy
-install dependencies with `npm ci --ignore-scripts`, and the site is deployed only after CI has passed
-on the exact commit being deployed. A release's offline copy is built from the tag's own code, with
+with integrity hashes. Maintainers review dependency updates and changes to the commit SHAs that
+pin GitHub Actions. CI and deployment install dependencies with `npm ci --ignore-scripts`.
+The site deploys only after CI passes on the exact commit being deployed.
+A release's offline copy is built from the tag's own code, with
 the same checksum-verified engine and model, its launchers built by Go with no dependencies beyond
 its standard library, and it is tried in a browser before the release is published.
