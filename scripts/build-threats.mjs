@@ -28,6 +28,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { NodeEngine } from './lib/node-engine.mjs';
+import { startedDirectly } from './lib/started-directly.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(__dirname, '..');
@@ -270,9 +271,7 @@ async function main() {
   console.log('Rejected:', reasons);
 }
 
-const invokedDirectly =
-  process.argv[1] !== undefined && fileURLToPath(import.meta.url) === process.argv[1];
-if (invokedDirectly) {
+if (startedDirectly(import.meta.url)) {
   main().catch((err) => {
     console.error(err);
     process.exit(1);

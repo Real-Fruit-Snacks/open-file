@@ -16,7 +16,7 @@ import { createReadStream } from 'node:fs';
 import { stat } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { extname, join, resolve, sep } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { startedDirectly } from './lib/started-directly.mjs';
 
 const TYPES = {
   '.html': 'text/html; charset=utf-8',
@@ -108,10 +108,7 @@ export function createDistServer({ dir = 'dist', base = '/' } = {}) {
   });
 }
 
-const invokedDirectly =
-  process.argv[1] !== undefined && resolve(process.argv[1]) === fileURLToPath(import.meta.url);
-
-if (invokedDirectly) {
+if (startedDirectly(import.meta.url)) {
   const args = process.argv.slice(2);
   const option = (name, fallback) =>
     args.includes(name) ? (args[args.indexOf(name) + 1] ?? fallback) : fallback;

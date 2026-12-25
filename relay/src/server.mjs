@@ -20,8 +20,8 @@
  * unused, reminders unheard of for 60 days, and the daily counts of the days
  * before yesterday.
  */
+import { realpathSync } from 'node:fs';
 import { createServer } from 'node:http';
-import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { addressKey } from './address.mjs';
 import {
@@ -184,10 +184,17 @@ function readArgs(argv) {
   return args;
 }
 
-const invokedDirectly =
-  process.argv[1] !== undefined && resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+/** Started as the command, not imported by another module; from a linked folder as well. */
+function startedDirectly() {
+  try {
+    return realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url));
+  } catch {
+    // No script on the command line, or not a file (`node -e`, `node -`).
+    return false;
+  }
+}
 
-if (invokedDirectly) {
+if (startedDirectly()) {
   const args = readArgs(process.argv.slice(2));
   const one = (name, fallback) => args.get(name)?.at(-1) ?? fallback;
   /** A whole-number option, or the server does not start (a typo must not lift a limit). */
