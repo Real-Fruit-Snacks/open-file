@@ -11,8 +11,7 @@
  * Usage (CI):  node scripts/ci-changes.mjs <base ref> >> "$GITHUB_OUTPUT"   # prints code=true|false
  */
 import { execFileSync } from 'node:child_process';
-import { resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { startedDirectly } from './lib/started-directly.mjs';
 
 const DOCUMENTATION = [
   /^docs\//,
@@ -39,10 +38,7 @@ function changedFiles(base) {
   }
 }
 
-const invokedDirectly =
-  process.argv[1] !== undefined && resolve(process.argv[1]) === fileURLToPath(import.meta.url);
-
-if (invokedDirectly) {
+if (startedDirectly(import.meta.url)) {
   const base = process.argv[2];
   const files = base ? changedFiles(base) : null;
   const code = !files || !documentationOnly(files);

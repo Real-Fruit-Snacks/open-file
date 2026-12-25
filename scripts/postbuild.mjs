@@ -27,8 +27,9 @@
  * Usage:  node scripts/postbuild.mjs
  */
 import { copyFile, mkdir, readdir, readFile, rename, rm, stat, writeFile } from 'node:fs/promises';
-import { dirname, join, relative, resolve } from 'node:path';
+import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { startedDirectly } from './lib/started-directly.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -151,10 +152,7 @@ export async function postbuild({
   };
 }
 
-const invokedDirectly =
-  process.argv[1] !== undefined && resolve(process.argv[1]) === fileURLToPath(import.meta.url);
-
-if (invokedDirectly) {
+if (startedDirectly(import.meta.url)) {
   // configure-pages also sets GITHUB_PAGES for sites hosted at the root.
   const pages = process.env.GITHUB_PAGES === 'true' || (process.env.VITE_BASE_PATH || '/') !== '/';
   postbuild({ pages })

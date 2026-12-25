@@ -28,9 +28,10 @@
  */
 import { createHash } from 'node:crypto';
 import { mkdir, readFile, rename, rm, stat, writeFile } from 'node:fs/promises';
-import { dirname, join, resolve } from 'node:path';
+import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { sourceFolder } from './lib/dev-kit.mjs';
+import { startedDirectly } from './lib/started-directly.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(__dirname, '..');
@@ -209,10 +210,7 @@ async function main() {
   if (missing.length) console.log('Done.');
 }
 
-const invokedDirectly =
-  process.argv[1] !== undefined && resolve(process.argv[1]) === fileURLToPath(import.meta.url);
-
-if (invokedDirectly) {
+if (startedDirectly(import.meta.url)) {
   main().catch((err) => {
     console.error(`\nEngine setup failed: ${err.message}`);
     console.error(
