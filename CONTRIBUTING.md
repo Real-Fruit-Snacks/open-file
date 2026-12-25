@@ -249,6 +249,8 @@ precache outgrows its budget.
 - Accessibility matters: every interactive element is keyboard reachable, status changes are announced
   through `role="status"`, and the layout works from 320 px wide upwards.
 - Follow the existing style — Prettier and ESLint enforce most of it (`npm run lint:fix`, `npm run format`).
+- Keep functions small enough to follow: ESLint fails one with more than 60 paths through it. The few
+  that were over it have their own ceiling in `eslint.config.js`, which only goes down.
 
 ### Translations
 
