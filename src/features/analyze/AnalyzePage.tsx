@@ -1,40 +1,17 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Link, useLocation, useSearchParams } from 'react-router';
-import { Board } from '@/components/board/Board';
-import { PromotionPicker } from '@/components/board/PromotionPicker';
-import { EngineLines, EngineStatus } from '@/components/chess/EngineLines';
-import { EvalBar } from '@/components/chess/EvalBar';
-import { EvalGraph } from '@/components/chess/EvalGraph';
+import { useLocation, useSearchParams } from 'react-router';
 import { MoveInput } from '@/components/chess/MoveInput';
 import { TreeMoveList, TreeNavigation } from '@/components/chess/TreeMoveList';
-import {
-  Alert,
-  Badge,
-  Button,
-  Card,
-  ConfirmDialog,
-  Dialog,
-  LinkButton,
-  ProgressBar,
-  Segmented,
-  Switch,
-} from '@/components/ui';
+import { Alert, Badge, Button, Card, ConfirmDialog, Dialog, LinkButton } from '@/components/ui';
 import { toast } from '@/components/ui/toastStore';
 import type { LongColor, Uci } from '@/chess/types';
 import { buildShareFragment, readShareFragment, SHARE_LINK_WARN_CHARS } from '@/lib/shareLink';
-import { describeCategory, describeDtm, type TablebaseCategory } from '@/lib/tablebase';
 import { safeSourceUrl } from '@/lib/gameImport';
 import { displayOpeningName } from '@/lib/openings';
 import { siteConfig } from '@/site.config';
-import { type ReviewDepth, useSettings } from '@/store/settings';
+import { useSettings } from '@/store/settings';
 import { clearHandoff, readHandoff } from '@/lib/handoff';
-import {
-  gameTitle,
-  type MainLine,
-  ownPuzzleFromMoment,
-  type OwnPuzzleMeta,
-  ownPuzzlesFromReview,
-} from '@/features/puzzles/ownPuzzles';
+import { gameTitle, type MainLine } from '@/features/puzzles/ownPuzzles';
 import { useProgress } from '@/store/progress';
 import { BoardEditor } from './BoardEditor';
 import { ImportPanel } from './ImportPanel';
@@ -45,50 +22,32 @@ import { PositionReportCard } from './PositionReportCard';
 import type { DrawShape } from '@/components/board/Board';
 import { AddToRepertoireDialog } from '@/features/openings/AddToRepertoireDialog';
 import { lineOf } from '@/features/openings/mergeLine';
-import { chess960Number, hasCastlingRights } from '@/chess/chess960';
+import { chess960Number } from '@/chess/chess960';
 import { normalizeFen, START_FEN } from '@/chess/helpers';
-import { getLessonMeta } from '@/features/learn/lessonMeta';
-import { themeName } from '@/features/puzzles/themes';
-import { explainReviewedMove, MOTIF_HELP } from './commentary';
-import { missedThreatsNote, ownThreatsFromReview } from '@/features/drills/threats';
 import { learnerColor, learnerSideOf, mainLineOfPgn } from '@/features/games/gameStats';
 import { type StoredGame, useGames } from '@/store/games';
-import { keyMoments, type ReviewSummary } from './gameReview';
-import { SelfReviewPanel } from './SelfReviewPanel';
 import { useAnalysis } from './useAnalysis';
 import { useSelfReview } from './useSelfReview';
-import { FixMistakesPanel, FixMistakesStart } from './FixMistakes';
+import { FixMistakesPanel } from './FixMistakes';
 import { HumanMovesCard } from './HumanMovesCard';
 import { InYourGamesCard } from './InYourGamesCard';
-import { TimeChart } from './TimeChart';
 import { gameTimes } from './timeUse';
 import { useFixMistakes } from './useFixMistakes';
 import { AnalyseWithFriend } from '@/features/live/AnalyseWithFriend';
 import { legalIn } from './humanMoves';
 import type { CheckMode } from './useHumanMoves';
+import { AnalysisBoard } from './AnalysisBoard';
+import { EngineCard } from './EngineCard';
+import { GameReviewCard } from './GameReviewCard';
+import { MoveTools } from './MoveTools';
+import { ReviewedMoveAlert } from './ReviewedMoveAlert';
+import { TablebaseCard } from './TablebaseCard';
+import { moveNumberLabel } from './moveNumber';
 import './analyze.css';
 import { Icon } from '@/components/ui';
-import { Notated, San } from '@/chess/San';
+import { San } from '@/chess/San';
 import { characterShortcutsOn } from '@/lib/shortcutKey';
 import { formatCount } from '@/lib/format';
-
-const GLYPH_OPTIONS: { value: number; label: string }[] = [
-  { value: 0, label: '–' },
-  { value: 1, label: '!' },
-  { value: 2, label: '?' },
-  { value: 3, label: '!!' },
-  { value: 4, label: '??' },
-  { value: 5, label: '!?' },
-  { value: 6, label: '?!' },
-];
-
-function categoryClass(category: TablebaseCategory): string {
-  if (category === 'win' || category === 'cursed-win' || category === 'maybe-win') return 'win';
-  if (category === 'loss' || category === 'blessed-loss' || category === 'maybe-loss') {
-    return 'loss';
-  }
-  return 'draw';
-}
 
 export default function AnalyzePage() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -271,7 +230,6 @@ export default function AnalyzePage() {
   }, [analysis, dialogsOpen, self, fixOn]);
 
   const { viewed, current, tree } = analysis;
-  const score = analysis.lines.get(1)?.score ?? null;
   const mainLine = useMemo(() => tree.mainLine(), [tree, analysis.version]); // eslint-disable-line react-hooks/exhaustive-deps
   const line = useMemo<MainLine>(
     () => ({
@@ -288,6 +246,12 @@ export default function AnalyzePage() {
   const sourceUrl = safeSourceUrl(tree.headers.Site) ?? safeSourceUrl(tree.headers.Link);
   /** The side the learner played, when the game says so (null for anyone's game). */
   const learnerSide = learnerSideOf(tree.headers, gamesPlayer);
+  /** What puzzles made from this game say about it. */
+  const meta = {
+    title: gameTitle(tree.headers),
+    url: sourceUrl ?? undefined,
+    rating: ownPuzzleRating,
+  };
   /** The clock times of the main line, when the game has them for most moves. */
   const times = useMemo(
     () => gameTimes(mainLine, tree.headers, tree.startFen),
@@ -349,9 +313,6 @@ export default function AnalyzePage() {
     if (hasContent && !unchanged) setPendingGame({ game, ply });
     else openFoundGame(game, ply);
   };
-  const currentGlyph = current.nags.find((n) => n >= 1 && n <= 6) ?? 0;
-  const siblings = current.parent?.children ?? [];
-  const siblingIndex = siblings.indexOf(current);
   // Lines can only join a repertoire when they start from the normal starting position.
   const canAddToRepertoire = tree.startFen === START_FEN && current.ply > 0 && !chess960;
 
@@ -395,8 +356,6 @@ export default function AnalyzePage() {
     a.click();
     URL.revokeObjectURL(url);
   };
-
-  const moveLabel = `${viewed.moveNumber}${viewed.turn === 'black' ? '…' : '.'}`;
 
   return (
     <div>
@@ -458,53 +417,12 @@ export default function AnalyzePage() {
 
       <div className="trainer">
         <div className="analyze__boardcol">
-          <div className="trainer__board">
-            <EvalBar
-              score={analysis.engineOn ? score : null}
-              turn={fix.board ? fix.board.turn : viewed.turn}
-              orientation={orientation}
-              result={fix.board ? null : viewed.result}
-            />
-            <div style={{ position: 'relative', flex: 1, minWidth: 0 }}>
-              {/* One board throughout, so the pieces move between the game and the questions. */}
-              <Board
-                fen={fix.board ? fix.board.fen : viewed.fen}
-                orientation={orientation}
-                turnColor={fix.board ? fix.board.turn : viewed.turn}
-                movableColor={fix.board ? fix.board.movable : 'both'}
-                dests={fix.board ? fix.board.dests : viewed.dests}
-                lastMove={fix.board ? fix.board.lastMove : viewed.lastMove}
-                check={fix.board ? fix.board.check : viewed.inCheck}
-                chess960={chess960}
-                autoShapes={
-                  fix.board
-                    ? fix.board.shapes
-                    : reportShapes.length
-                      ? reportShapes
-                      : analysis.bestMoveShape
-                }
-                onMove={(from, to) => (fixOn ? fix.play(from, to) : analysis.playMove(from, to))}
-                ariaLabel={
-                  fix.board
-                    ? `Fix your mistakes, ${fix.board.turn} to move`
-                    : `Analysis board, ${viewed.turn} to move`
-                }
-              />
-              {fixOn ? (
-                fix.pendingPromotion ? (
-                  <PromotionPicker
-                    color={fix.pendingPromotion.color}
-                    onSelect={fix.resolvePromotion}
-                  />
-                ) : null
-              ) : analysis.pendingPromotion ? (
-                <PromotionPicker
-                  color={analysis.pendingPromotion.color}
-                  onSelect={analysis.resolvePromotion}
-                />
-              ) : null}
-            </div>
-          </div>
+          <AnalysisBoard
+            analysis={analysis}
+            fix={fix}
+            orientation={orientation}
+            reportShapes={reportShapes}
+          />
           <div className="analyze__under">
             {fixOn ? null : (
               <div className="analyze__strip">
@@ -573,11 +491,7 @@ export default function AnalyzePage() {
               onLeave={leaveFix}
               startFen={tree.startFen}
               line={line}
-              meta={{
-                title: gameTitle(tree.headers),
-                url: sourceUrl ?? undefined,
-                rating: ownPuzzleRating,
-              }}
+              meta={meta}
             />
           ) : (
             <>
@@ -592,118 +506,15 @@ export default function AnalyzePage() {
                   </p>
                 </Card>
               ) : null}
-              {selfOn ? null : (
-                <Card>
-                  <div className="row row--between" style={{ marginBottom: 8 }}>
-                    <Switch
-                      checked={analysis.engineOn}
-                      onChange={analysis.setEngineOn}
-                      label="Engine"
-                    />
-                    <div className="row">
-                      <label className="small muted">
-                        Lines{' '}
-                        <select
-                          className="select analyze__mini"
-                          value={settings.analysisLines}
-                          onChange={(e) =>
-                            settings.update({ analysisLines: Number(e.target.value) })
-                          }
-                          aria-label="Number of engine lines"
-                        >
-                          {[1, 2, 3, 4, 5].map((n) => (
-                            <option key={n} value={n}>
-                              {n}
-                            </option>
-                          ))}
-                        </select>
-                      </label>
-                      <label className="small muted">
-                        Depth{' '}
-                        <select
-                          className="select analyze__mini"
-                          value={settings.analysisDepth}
-                          onChange={(e) =>
-                            settings.update({ analysisDepth: Number(e.target.value) })
-                          }
-                          aria-label="Search depth"
-                        >
-                          {[12, 15, 18, 20, 22, 24].map((n) => (
-                            <option key={n} value={n}>
-                              {n}
-                            </option>
-                          ))}
-                        </select>
-                      </label>
-                    </div>
-                  </div>
-                  <EngineLines
-                    chess960={chess960}
-                    fen={viewed.fen}
-                    turn={viewed.turn}
-                    lines={analysis.lines}
-                    count={settings.analysisLines}
-                    thinking={analysis.thinking}
-                    onPlayMove={analysis.playUci}
-                    moveLabel={moveLabel}
-                  />
-                  <div style={{ marginTop: 8 }}>
-                    <EngineStatus
-                      name={analysis.engineName}
-                      depth={analysis.depthReached}
-                      nps={analysis.nps}
-                      thinking={analysis.thinking}
-                      loading={
-                        analysis.engineStatus === 'idle' || analysis.engineStatus === 'loading'
-                      }
-                    />
-                  </div>
-                </Card>
-              )}
+              {selfOn ? null : <EngineCard analysis={analysis} />}
 
-              {analysis.tablebase.status !== 'off' && !selfOn ? (
-                <Card>
-                  <div className="row row--between">
-                    <strong>Tablebase</strong>
-                    <span className="small muted">Lichess · 7 pieces or fewer</span>
-                  </div>
-                  {analysis.tablebase.status === 'loading' ? (
-                    <p className="small muted" style={{ margin: '6px 0 0' }}>
-                      Looking up…
-                    </p>
-                  ) : analysis.tablebase.status === 'error' ? (
-                    <p className="small muted" style={{ margin: '6px 0 0' }}>
-                      Unavailable: {analysis.tablebase.message}
-                    </p>
-                  ) : (
-                    <>
-                      <p style={{ margin: '6px 0 0' }}>
-                        <strong>{describeCategory(analysis.tablebase.result.category)}</strong> for{' '}
-                        {viewed.turn}
-                        {analysis.tablebase.result.dtm !== null
-                          ? ` · ${describeDtm(analysis.tablebase.result.dtm)}`
-                          : analysis.tablebase.result.dtz !== null &&
-                              analysis.tablebase.result.category !== 'draw'
-                            ? ` · DTZ ${Math.abs(analysis.tablebase.result.dtz)}`
-                            : ''}
-                      </p>
-                      <div className="tablebase__moves">
-                        {analysis.tablebase.result.moves.slice(0, 12).map((m) => (
-                          <button
-                            type="button"
-                            key={m.uci}
-                            className={`tablebase__move tablebase__move--${categoryClass(m.outcome)}`}
-                            onClick={() => analysis.playUci(m.uci)}
-                            title={`${describeCategory(m.outcome)}${m.dtm !== null ? `, ${describeDtm(m.dtm)} (DTM ${Math.abs(m.dtm)} half-moves)` : m.dtz !== null ? `, DTZ ${Math.abs(m.dtz)}` : ''}`}
-                          >
-                            <San san={m.san} />
-                          </button>
-                        ))}
-                      </div>
-                    </>
-                  )}
-                </Card>
-              ) : null}
+              {selfOn ? null : (
+                <TablebaseCard
+                  tablebase={analysis.tablebase}
+                  turn={viewed.turn}
+                  onPlay={analysis.playUci}
+                />
+              )}
 
               {selfOn || chess960 ? null : (
                 <HumanMovesCard
@@ -749,118 +560,20 @@ export default function AnalyzePage() {
                     marked={self.phase === 'off' ? undefined : self.markedNodes}
                   />
                 </div>
-                {reviewedCurrent &&
-                reviewedCurrent.judgement !== 'best' &&
-                reviewedCurrent.judgement !== 'good' ? (
-                  <Alert
-                    tone={
-                      reviewedCurrent.judgement === 'blunder'
-                        ? 'danger'
-                        : reviewedCurrent.judgement === 'mistake'
-                          ? 'warning'
-                          : 'info'
-                    }
-                  >
-                    <strong>
-                      <San san={reviewedCurrent.san} />
-                    </strong>{' '}
-                    was {reviewedCurrent.judgement === 'inaccuracy' ? 'an' : 'a'}{' '}
-                    {reviewedCurrent.judgement}.
-                    {reviewedCurrent.best ? (
-                      <>
-                        {' '}
-                        Better was{' '}
-                        <strong>
-                          <San san={reviewedCurrent.best} />
-                        </strong>
-                        .
-                      </>
-                    ) : null}
-                    <MoveExplanation move={reviewedCurrent} />
-                    {current.parent ? (
-                      <>
-                        {' '}
-                        <Link
-                          to={`/play/computer?fen=${encodeURIComponent(current.parent.fen)}&color=${reviewedCurrent.mover}${variantParam}`}
-                        >
-                          Retry from here vs the engine
-                        </Link>
-                      </>
-                    ) : null}
-                  </Alert>
-                ) : null}
+                <ReviewedMoveAlert
+                  move={reviewedCurrent}
+                  before={current.parent?.fen ?? null}
+                  variantParam={variantParam}
+                />
 
                 {current.parent ? (
-                  <div className="analyze__nodetools">
-                    <div className="row row--between">
-                      <span className="small muted">
-                        {isMain ? 'Main line' : 'Variation'} · move <San san={current.san} />
-                      </span>
-                      <Segmented
-                        ariaLabel="Annotate move"
-                        value={currentGlyph}
-                        options={GLYPH_OPTIONS}
-                        onChange={(nag) => analysis.setGlyph(nag === 0 ? null : nag)}
-                      />
-                    </div>
-                    <div className="row" style={{ marginTop: 8 }}>
-                      {!isMain ? (
-                        <Button size="sm" onClick={() => analysis.makeMainLine()}>
-                          Make main line
-                        </Button>
-                      ) : null}
-                      {siblingIndex > 0 ? (
-                        <Button size="sm" onClick={() => analysis.promoteVariation()}>
-                          Move up
-                        </Button>
-                      ) : null}
-                      <Button size="sm" onClick={() => setCommentDraft(current.comment ?? '')}>
-                        {current.comment ? 'Edit comment' : 'Add comment'}
-                      </Button>
-                      {canAddToRepertoire ? (
-                        <Button size="sm" onClick={() => setRepertoireOpen(true)}>
-                          Add line to repertoire
-                        </Button>
-                      ) : null}
-                      <Button
-                        size="sm"
-                        onClick={analysis.deleteFromHere}
-                        disabled={current.children.length === 0}
-                      >
-                        Delete after
-                      </Button>
-                      <Button size="sm" variant="danger" onClick={() => analysis.deleteVariation()}>
-                        {isMain && siblings.length === 1 ? 'Delete from here' : 'Delete variation'}
-                      </Button>
-                    </div>
-                    {commentDraft !== null ? (
-                      <div className="stack" style={{ marginTop: 8 }}>
-                        <textarea
-                          className="textarea"
-                          rows={2}
-                          value={commentDraft}
-                          onChange={(e) => setCommentDraft(e.target.value)}
-                          aria-label="Comment on this move"
-                          placeholder="Why this move? What is the plan?"
-                        />
-                        <div className="row">
-                          <Button
-                            size="sm"
-                            variant="primary"
-                            onClick={() => {
-                              analysis.setComment(commentDraft);
-                              setCommentDraft(null);
-                            }}
-                          >
-                            Save comment
-                          </Button>
-                          <Button size="sm" variant="ghost" onClick={() => setCommentDraft(null)}>
-                            Cancel
-                          </Button>
-                        </div>
-                      </div>
-                    ) : null}
-                  </div>
+                  <MoveTools
+                    analysis={analysis}
+                    isMain={isMain}
+                    commentDraft={commentDraft}
+                    setCommentDraft={setCommentDraft}
+                    onAddToRepertoire={canAddToRepertoire ? () => setRepertoireOpen(true) : null}
+                  />
                 ) : null}
 
                 <div className="row" style={{ marginTop: 12 }}>
@@ -901,156 +614,19 @@ export default function AnalyzePage() {
                 </div>
               </Card>
 
-              <Card>
-                <div className="row row--between">
-                  <strong>{selfOn ? 'Your own analysis' : 'Game review'}</strong>
-                  {selfOn ? null : (
-                    <div className="row">
-                      {analysis.reviewProgress === null ? (
-                        <label className="small muted">
-                          Depth{' '}
-                          <select
-                            className="select analyze__mini"
-                            value={settings.reviewDepth}
-                            onChange={(e) =>
-                              settings.update({ reviewDepth: e.target.value as ReviewDepth })
-                            }
-                            aria-label="Review depth"
-                          >
-                            <option value="fast">fast</option>
-                            <option value="balanced">balanced</option>
-                            <option value="thorough">thorough</option>
-                          </select>
-                        </label>
-                      ) : null}
-                      {analysis.reviewProgress === null ? (
-                        <Button
-                          size="sm"
-                          variant="primary"
-                          onClick={analysis.startReview}
-                          disabled={!hasMoves || analysis.engineStatus !== 'ready'}
-                          title={
-                            !hasMoves
-                              ? 'Play or import some moves first'
-                              : analysis.engineStatus !== 'ready'
-                                ? 'Waiting for the engine to load'
-                                : undefined
-                          }
-                        >
-                          {analysis.review ? 'Review again' : 'Review game'}
-                        </Button>
-                      ) : (
-                        <Button size="sm" variant="ghost" onClick={analysis.cancelReview}>
-                          Cancel
-                        </Button>
-                      )}
-                    </div>
-                  )}
-                </div>
-                {self.phase !== 'off' ? (
-                  <div style={{ marginTop: 8 }}>
-                    <SelfReviewPanel
-                      self={self}
-                      current={current}
-                      isMain={isMain}
-                      mainLine={mainLine}
-                      review={analysis.review}
-                      reviewProgress={analysis.reviewProgress}
-                      engineReady={analysis.engineStatus === 'ready'}
-                      label={(ply) => moveNumberLabel({ ply }, tree.startFen)}
-                      onSelectPly={analysis.goToPly}
-                      shortcutsOn={settings.keyboardShortcuts}
-                    />
-                  </div>
-                ) : null}
-                {analysis.reviewProgress !== null && !selfOn ? (
-                  <div style={{ marginTop: 8 }}>
-                    <ProgressBar value={analysis.reviewProgress} label="Review progress" />
-                    <p className="small muted" style={{ margin: '6px 0 0' }}>
-                      Evaluating every position… {Math.round(analysis.reviewProgress * 100)}%
-                      {analysis.reviewEtaMs !== null
-                        ? ` · about ${Math.max(1, Math.round(analysis.reviewEtaMs / 1000))} s left`
-                        : ''}
-                    </p>
-                  </div>
-                ) : null}
-                {analysis.review && !selfOn ? (
-                  <>
-                    <div style={{ marginTop: 8 }}>
-                      <EvalGraph
-                        wins={analysis.review.wins}
-                        judgements={analysis.review.moves.map((m) => m.judgement)}
-                        currentPly={isMain ? current.ply : 0}
-                        onSelect={analysis.goToPly}
-                        startMoveNumber={Number(tree.startFen.split(' ')[5] ?? 1)}
-                        startsWithBlack={tree.startFen.split(' ')[1] === 'b'}
-                      />
-                    </div>
-                    <ReviewSummaryView review={analysis.review} />
-                    {analysis.reviewProgress === null ? (
-                      <FixMistakesStart
-                        review={analysis.review}
-                        learnerSide={learnerSide}
-                        onStart={startFix}
-                        focus={refocusFix}
-                      />
-                    ) : null}
-                    <KeyMoments
-                      chess960={chess960}
-                      review={analysis.review}
-                      currentPly={isMain ? current.ply : 0}
-                      onSelect={analysis.goToPly}
-                      startMoveNumber={Number(tree.startFen.split(' ')[5] ?? 1)}
-                      startsWithBlack={tree.startFen.split(' ')[1] === 'b'}
-                      line={line}
-                      meta={{
-                        title: gameTitle(tree.headers),
-                        url: sourceUrl ?? undefined,
-                        rating: ownPuzzleRating,
-                      }}
-                      learnerSide={learnerSide}
-                    />
-                    {times ? (
-                      <TimeChart
-                        times={times}
-                        review={analysis.review}
-                        currentPly={isMain ? current.ply : 0}
-                        onSelect={analysis.goToPly}
-                        startFen={tree.startFen}
-                        learner={learnerSide}
-                      />
-                    ) : null}
-                  </>
-                ) : null}
-                {!analysis.review && analysis.reviewProgress === null && self.phase === 'off' ? (
-                  <>
-                    <p className="small muted" style={{ margin: '8px 0 0' }}>
-                      Finds inaccuracies, mistakes and blunders along the main line and shows the
-                      better move. Play a game against the engine, then hit{' '}
-                      <Link to="/play/computer">Analyze game</Link>, or paste a PGN above.
-                      {hasMoves && analysis.engineStatus !== 'ready'
-                        ? analysis.engineStatus === 'error'
-                          ? ' The engine could not start, so the review is unavailable.'
-                          : ' The review starts once the engine has loaded.'
-                        : ''}
-                    </p>
-                    {hasMoves ? (
-                      <div className="row" style={{ marginTop: 8 }}>
-                        <Button
-                          size="sm"
-                          onClick={() => {
-                            self.start();
-                            analysis.goStart();
-                          }}
-                          title="Find the turning points yourself, then compare with the engine"
-                        >
-                          Analyze it yourself first
-                        </Button>
-                      </div>
-                    ) : null}
-                  </>
-                ) : null}
-              </Card>
+              <GameReviewCard
+                analysis={analysis}
+                self={self}
+                selfOn={selfOn}
+                isMain={isMain}
+                mainLine={mainLine}
+                line={line}
+                meta={meta}
+                learnerSide={learnerSide}
+                times={times}
+                onStartFix={startFix}
+                refocusFix={refocusFix}
+              />
             </>
           )}
         </aside>
@@ -1145,259 +721,5 @@ export default function AnalyzePage() {
         ) : null}
       </Dialog>
     </div>
-  );
-}
-
-/** "12." or "12…" for the move that leads to `node`. */
-function moveNumberLabel(node: { ply: number }, startFen: string): string {
-  const startsWithBlack = startFen.split(' ')[1] === 'b';
-  const startMoveNumber = Number(startFen.split(' ')[5] ?? 1);
-  const index = node.ply - 1 + (startsWithBlack ? 1 : 0);
-  return `${startMoveNumber + Math.floor(index / 2)}${index % 2 === 0 ? '.' : '…'}`;
-}
-
-function KeyMoments({
-  chess960,
-  review: fullReview,
-  currentPly,
-  onSelect,
-  startMoveNumber,
-  startsWithBlack,
-  line,
-  meta,
-  learnerSide,
-}: {
-  /**
-   * A Chess960 game: the puzzles and the threat drill play by standard chess, which agrees
-   * with Chess960 once nobody can castle any more, so only such moments go there.
-   */
-  chess960: boolean;
-  review: ReviewSummary;
-  currentPly: number;
-  onSelect: (ply: number) => void;
-  startMoveNumber: number;
-  startsWithBlack: boolean;
-  line: MainLine;
-  meta: OwnPuzzleMeta;
-  /** The side the learner played, when known: only their moves' missed threats count then. */
-  learnerSide: LongColor | null;
-}) {
-  const ownPuzzles = useProgress((s) => s.ownPuzzles);
-  const addOwnPuzzles = useProgress((s) => s.addOwnPuzzles);
-  const ownThreats = useProgress((s) => s.ownThreats);
-  const addOwnThreats = useProgress((s) => s.addOwnThreats);
-  const moments = keyMoments(fullReview);
-  // The moments the drills can take: in a Chess960 game, those where nobody can castle any more
-  // (from the move before on, which sets a puzzle up).
-  const review = useMemo(
-    () =>
-      chess960
-        ? {
-            ...fullReview,
-            moves: fullReview.moves.filter(
-              (m) => !hasCastlingRights(line.fens[Math.max(0, m.ply - 2)] ?? m.fen),
-            ),
-          }
-        : fullReview,
-    [chess960, fullReview, line],
-  );
-  const threats = useMemo(
-    () => ownThreatsFromReview(review, meta, learnerSide ?? 'both'),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [review, meta.title, meta.url, meta.rating, learnerSide],
-  );
-  const newThreats = threats.filter((t) => !ownThreats[t.id]);
-  const addThreats = () => {
-    const added = addOwnThreats(newThreats);
-    toast(
-      added
-        ? `Added ${added} threat${added === 1 ? '' : 's'} to the drill — Drills → What’s the threat?`
-        : 'Those threats are already in the drill.',
-      { tone: added ? 'success' : 'info' },
-    );
-  };
-  const candidates = useMemo(
-    () => ownPuzzlesFromReview(line, review, meta, { includeInaccuracies: true }),
-    // meta is rebuilt on every render by the caller; its fields are what matters.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [line, review, meta.title, meta.url, meta.rating],
-  );
-  const newCandidates = candidates.filter((p) => !ownPuzzles[p.id]);
-  if (moments.length === 0) {
-    return (
-      <p className="small muted" style={{ margin: '8px 0 0' }}>
-        No mistakes found along the main line — nicely played.
-      </p>
-    );
-  }
-  const label = (ply: number) => {
-    const index = ply - 1 + (startsWithBlack ? 1 : 0);
-    return `${startMoveNumber + Math.floor(index / 2)}${index % 2 === 0 ? '.' : '…'}`;
-  };
-  const addOne = (ply: number) => {
-    const moment = review.moves.find((m) => m.ply === ply);
-    const puzzle = moment ? ownPuzzleFromMoment(line, moment, meta) : null;
-    if (!puzzle) {
-      toast('That moment cannot become a puzzle (no better move to find).', { tone: 'warning' });
-      return;
-    }
-    const added = addOwnPuzzles([puzzle]);
-    toast(
-      added ? 'Added to My puzzles — find it under Puzzles → Mine.' : 'Already in My puzzles.',
-      { tone: added ? 'success' : 'info' },
-    );
-  };
-  const addAll = () => {
-    const added = addOwnPuzzles(newCandidates);
-    toast(
-      added
-        ? `Added ${added} puzzle${added === 1 ? '' : 's'} from this game — Puzzles → Mine.`
-        : 'Every mistake of this game is already in My puzzles.',
-      { tone: added ? 'success' : 'info' },
-    );
-  };
-  return (
-    <div style={{ marginTop: 8 }}>
-      <div className="row row--between">
-        <p className="small muted" style={{ margin: 0 }}>
-          Key moments — click to jump there:
-        </p>
-        {candidates.length > 0 ? (
-          <Button size="sm" onClick={addAll} disabled={newCandidates.length === 0}>
-            {newCandidates.length === 0
-              ? 'All saved as puzzles'
-              : `Add ${newCandidates.length} as puzzle${newCandidates.length === 1 ? '' : 's'}`}
-          </Button>
-        ) : null}
-      </div>
-      <ol role="list" className="moments">
-        {moments.map((m) => {
-          const moment = fullReview.moves.find((r) => r.ply === m.ply);
-          const drillable = review.moves.find((r) => r.ply === m.ply);
-          const puzzle = drillable ? ownPuzzleFromMoment(line, drillable, meta) : null;
-          const saved = puzzle ? !!ownPuzzles[puzzle.id] : false;
-          return (
-            <li key={m.ply} className="moments__row">
-              <button
-                type="button"
-                className="moments__item"
-                onClick={() => onSelect(m.ply)}
-                aria-current={currentPly === m.ply ? 'true' : undefined}
-              >
-                <span className={`moments__move moments__move--${m.judgement ?? 'good'}`}>
-                  {label(m.ply)} <San san={m.san} />
-                </span>
-                <span className="small">
-                  {m.judgement === 'inaccuracy' ? 'an inaccuracy' : `a ${m.judgement}`} by {m.mover}
-                  {m.best ? (
-                    <>
-                      {' — better was '}
-                      <San san={m.best} />
-                    </>
-                  ) : null}
-                </span>
-                <span className="small faint">−{Math.round(m.loss * 100)}%</span>
-                {moment ? (
-                  <span className="small moments__why" data-testid="moment-why">
-                    <Notated text={explainReviewedMove(moment)?.text ?? ''} />
-                  </span>
-                ) : null}
-              </button>
-              {puzzle ? (
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  icon
-                  aria-label={saved ? 'Saved as a puzzle' : 'Add to my puzzles'}
-                  title={saved ? 'Saved as a puzzle' : 'Add to my puzzles'}
-                  disabled={saved}
-                  onClick={() => addOne(m.ply)}
-                >
-                  <Icon name={saved ? 'check' : 'plus'} size={14} />
-                </Button>
-              ) : null}
-            </li>
-          );
-        })}
-      </ol>
-      {threats.length > 0 ? (
-        <div className="row row--between" style={{ marginTop: 8 }} data-testid="missed-threats">
-          <p className="small muted" style={{ margin: 0 }}>
-            {missedThreatsNote(threats, 'game')}
-          </p>
-          <Button size="sm" onClick={addThreats} disabled={newThreats.length === 0}>
-            {newThreats.length === 0
-              ? 'In the threat drill'
-              : `Add ${newThreats.length} to the threat drill`}
-          </Button>
-        </div>
-      ) : null}
-    </div>
-  );
-}
-
-function ReviewSummaryView({ review }: { review: ReviewSummary }) {
-  const rows: { label: string; side: 'white' | 'black' }[] = [
-    { label: 'White', side: 'white' },
-    { label: 'Black', side: 'black' },
-  ];
-  return (
-    <table className="review-table" style={{ marginTop: 8 }}>
-      <thead>
-        <tr>
-          <th scope="col" />
-          <th scope="col">Accuracy</th>
-          <th scope="col" title="Inaccuracies">
-            ?!
-          </th>
-          <th scope="col" title="Mistakes">
-            ?
-          </th>
-          <th scope="col" title="Blunders">
-            ??
-          </th>
-        </tr>
-      </thead>
-      <tbody>
-        {rows.map(({ label, side }) => (
-          <tr key={side}>
-            <th scope="row">{label}</th>
-            <td>{review.accuracy[side]}%</td>
-            <td className="review-table__inaccuracy">{review.counts[side].inaccuracy}</td>
-            <td className="review-table__mistake">{review.counts[side].mistake}</td>
-            <td className="review-table__blunder">{review.counts[side].blunder}</td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
-  );
-}
-
-/**
- * Why a judged move was bad, in words, with the lesson and puzzle theme that
- * teach the motif. Empty when the review does not carry enough detail.
- */
-function MoveExplanation({ move }: { move: ReviewSummary['moves'][number] }) {
-  const explanation = useMemo(() => explainReviewedMove(move), [move]);
-  if (!explanation) return null;
-  const help = MOTIF_HELP[explanation.motif];
-  const lesson = getLessonMeta(help.lesson);
-  return (
-    <span data-testid="move-explanation">
-      {' '}
-      <Notated text={explanation.text} />
-      {lesson ? (
-        <>
-          {' '}
-          <Link to={`/learn/${lesson.id}`}>Lesson: {lesson.title}</Link>
-        </>
-      ) : null}
-      {help.theme ? (
-        <>
-          {' · '}
-          <Link to={`/puzzles/themes?theme=${help.theme}`}>Practise: {themeName(help.theme)}</Link>
-        </>
-      ) : null}
-    </span>
   );
 }
