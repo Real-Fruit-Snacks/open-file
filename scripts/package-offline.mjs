@@ -10,7 +10,7 @@
  * The zip is reproducible: its entries are sorted and dated from the commit
  * (or SOURCE_DATE_EPOCH), and Go builds the launchers without paths or build IDs.
  *
- * Usage:  npm run build && npm run release:offline      (needs Go 1.24 or newer, and zip)
+ * Usage:  npm run build && npm run release:offline      (needs Go 1.26 or newer, and zip)
  */
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
@@ -159,7 +159,7 @@ if (problems.length > 0)
   fail('The offline copy cannot be made yet:', ...problems.map((p) => `  - ${p}`));
 
 const go = goVersion();
-if (!go) fail('Building the launchers needs Go 1.24 or newer: https://go.dev/dl/');
+if (!go) fail('Building the launchers needs Go 1.26 or newer: https://go.dev/dl/');
 
 const folderName = offlineFolderName(version);
 const folder = join(OUT, folderName);

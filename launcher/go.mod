@@ -1,6 +1,6 @@
 module github.com/Real-Fruit-Snacks/open-file/launcher
 
-go 1.24
+go 1.26
 
 tool github.com/tc-hib/go-winres
 
