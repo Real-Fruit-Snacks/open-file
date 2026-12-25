@@ -33,7 +33,10 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(__dirname, '..');
 const OUT_DIR = join(ROOT, 'public', 'maia');
 
-/** Bump together with `src/sw/maiaFiles.ts` (a test keeps them in step). */
+/**
+ * Bump together with `src/sw/maiaFiles.ts` (a test keeps them in step), and the runtime with
+ * `LICENSES/ONNX-Runtime-ThirdPartyNotices.txt`, from the same ONNX Runtime release.
+ */
 export const MAIA = {
   model: {
     name: 'maia3-5m.fp16.onnx',

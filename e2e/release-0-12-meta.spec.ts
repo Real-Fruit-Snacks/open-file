@@ -102,6 +102,11 @@ test.describe('licence and credits', () => {
     expect(ofl.status()).toBe(200);
     expect(await ofl.text()).toContain('SIL OPEN FONT LICENSE Version 1.1');
     expect(text).toContain('Albert Sans');
+    // The libraries' own licences, which the notices name.
+    expect(text).toContain('licence-packages.txt');
+    const packages = await page.request.get(`${base}licence-packages.txt`);
+    expect(packages.status()).toBe(200);
+    expect(await packages.text()).toMatch(/^react-dom \S+ \(MIT\)$/m);
   });
 });
 

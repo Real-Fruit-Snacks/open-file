@@ -96,7 +96,8 @@ This document explains the moving parts and the reasoning behind them.
 - `scripts/postbuild.mjs` copies `index.html` to `404.html` (deep links on Pages), writes `.nojekyll`,
   ships the licences and the third-party notices as `licence.txt`, `licence-agpl.txt` (the
   licence of Maia-3 and of the board pictures, from `LICENSES/AGPL-3.0.txt`) and `notices.txt` (the footer links them; they are not
-  precached) and moves the source maps out of `dist/` into `sourcemaps/`. The build
+  precached), writes `licence-packages.txt` with the licence of every npm package the source maps
+  say was bundled (a package without one stops the build) and moves the source maps out of `dist/` into `sourcemaps/`. The build
   writes hidden maps (no `sourceMappingURL`), so they are never deployed or precached; the deploy
   workflow keeps them as an artifact per commit, which crash reports name.
 - Builds are reproducible: `__BUILD_DATE__` is the commit's date (`git log -1`, or

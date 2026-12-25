@@ -224,8 +224,8 @@ Requirements:
 - Serve `index.html` for unknown paths (SPA fallback) **or** rely on the generated `404.html`.
 - Serve `.wasm` with `Content-Type: application/wasm` (all mainstream hosts do): the service worker
   keeps an engine file offline only when it has that type.
-- Keep `licence.txt`, `licence-agpl.txt` and `notices.txt` next to `index.html`: every page links to
-  them.
+- Keep `licence.txt`, `notices.txt` and the `licence-*.txt` files next to `index.html`: every page
+  links to them, or `notices.txt` names them.
 - Serve `maia/` as it is built (no rewriting of `.onnx` or `.wasm` bodies): the app checks the
   human-like opponent's files against their SHA-256 and refuses anything else.
 
