@@ -31,6 +31,9 @@ jobs:
     permissions:
       # To attach the kit to the release (inputs.release); runs by hand only read.
       contents: write
+      # To sign where the kit came from.
+      id-token: write
+      attestations: write
     env:
       RELEASE: ${{ inputs.release }}
     defaults:
@@ -156,6 +159,12 @@ jobs:
           name: playwright-report-dev-kit
           path: ${{ env.KIT }}\playwright-report\
           retention-days: 3
+
+      # Whichever way it is published: a download can be checked against it (docs/USAGE.md).
+      - name: Attest the kit
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: release/open-file-*-dev-windows-x64.zip
 
       - name: Keep the tested kit for the maintainer
         if: env.RELEASE == ''

@@ -64,7 +64,8 @@ section and run `node scripts/release-notes.mjs --check v0.33.2` with the new ta
 
 To publish under your own GitHub account, wait for **CI** on main and run **Dev kit** on
 that same commit. Download the `offline-copy` and `windows-dev-kit` artifacts. Each contains
-a tested ZIP and its checksum. Verify both ZIPs, combine their checksum lines in a single
+a tested ZIP and its checksum. Verify both ZIPs, with `gh attestation verify <zip> --repo <owner>/open-file`
+as well (the workflows sign what they built), combine their checksum lines in a single
 `SHA256SUMS.txt` and publish the two ZIPs and that file with the release notes. Target the
 tested commit with the tag `v<version>`. The **Release** workflow preserves published files.
 

@@ -207,4 +207,6 @@ A weekly workflow checks the packages and the launcher's Go for known vulnerabil
 The site deploys only after CI passes on the exact commit being deployed.
 A release's offline copy is built from the tag's own code, with
 the same checksum-verified engine and model, its launchers built by Go with no dependencies beyond
-its standard library, and it is tried in a browser before the release is published.
+its standard library, and it is tried in a browser before the release is published. The workflows that
+build the downloads sign a record of the commit they came from, and each release lists the zips'
+SHA-256 ([checking a download](docs/USAGE.md#checking-a-download)).
