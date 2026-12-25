@@ -191,7 +191,7 @@ func findApp(given, exe string) (string, error) {
 			return filepath.Clean(dir), nil
 		}
 	}
-	return "", fmt.Errorf("Open File's app folder is missing. Keep the launcher in the folder it came in,\nnext to the app folder (or name the folder with -app)")
+	return "", fmt.Errorf("the app folder is missing: keep the launcher in the folder it came in,\nnext to the app folder (or name the folder with -app)")
 }
 
 func isAppFolder(dir string) bool {
