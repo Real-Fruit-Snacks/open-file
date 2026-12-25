@@ -10,6 +10,7 @@ import { useGames } from '@/store/games';
 import { useProgress } from '@/store/progress';
 import { useRepertoire } from '@/store/repertoire';
 import { buildDailyPlan } from './dailyPlan';
+import './home.css';
 
 /** The day's plan at the top of the home page, for someone who has started. */
 export default function TodayCard() {
