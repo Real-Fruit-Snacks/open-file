@@ -1,0 +1,65 @@
+name: Audit
+
+# Known vulnerabilities in what the project is built from: the npm packages (the app's and the
+# relay's) and the launcher's Go. Every week, because advisories appear without this repository
+# changing, and when what they are checked against changes on `main`. A workflow of its own, so a
+# new advisory never holds up a pull request or a deploy.
+on:
+  push:
+    branches: [main]
+    paths:
+      - package-lock.json
+      - relay/package-lock.json
+      - launcher/**
+      - .github/workflows/audit.yml
+  schedule:
+    - cron: '41 4 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  npm:
+    name: npm packages
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        with:
+          node-version-file: .nvmrc
+
+      # From the lockfiles alone: nothing is installed.
+      - name: The app and its tools
+        run: npm audit --package-lock-only --audit-level=moderate
+
+      - name: The relay
+        if: success() || failure()
+        run: npm audit --package-lock-only --audit-level=moderate --prefix relay
+
+  go:
+    name: The launcher and Go
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      # As a release gets it. A finding in Go itself means the published launchers need a rebuild:
+      # cut a release, which takes the newest patch.
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7
+        with:
+          go-version-file: launcher/go.mod
+          check-latest: true
+          cache: false
+
+      # Only what the launcher can reach counts, for each system it is built for.
+      - name: govulncheck
+        working-directory: launcher
+        run: |
+          go install golang.org/x/vuln/cmd/govulncheck@v1.11.0
+          for os in windows darwin linux; do
+            echo "== $os"
+            GOOS=$os "$(go env GOPATH)/bin/govulncheck" ./...
+          done

@@ -64,6 +64,10 @@ them locally, install them (`npx playwright install --with-deps firefox webkit`)
   picture never holds up a deploy.
 - **Links** (`.github/workflows/links.yml`): every link in the Markdown, checked with lychee when the
   Markdown changes on `main` and once a month.
+- **Audit** (`.github/workflows/audit.yml`): known vulnerabilities in the npm packages (`npm audit`,
+  the app's and the relay's) and in the launcher and its Go (`govulncheck`), every Monday, when the
+  lockfiles or the launcher change on `main`, and on demand. A finding in Go itself is fixed by a new
+  release, which takes the newest patch.
 - **Deploy** runs only after CI has passed on `main`, and builds exactly the commit CI tested.
 - **Release** runs on a version tag: it builds the offline copy from the tag, tries it as CI does
   and leaves any published release intact. For a fresh tag it prepares a draft, then _Dev kit_ builds the

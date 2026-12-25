@@ -203,6 +203,7 @@ The Stockfish binaries are downloaded from a pinned GitHub release and verified 
 checksums recorded in `scripts/setup-engine.mjs`; a mismatch aborts the build. Dependencies are locked
 with integrity hashes. Maintainers review dependency updates and changes to the commit SHAs that
 pin GitHub Actions. CI and deployment install dependencies with `npm ci --ignore-scripts`.
+A weekly workflow checks the packages and the launcher's Go for known vulnerabilities.
 The site deploys only after CI passes on the exact commit being deployed.
 A release's offline copy is built from the tag's own code, with
 the same checksum-verified engine and model, its launchers built by Go with no dependencies beyond
