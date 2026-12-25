@@ -2,9 +2,18 @@ import { lazy } from 'react';
 import { createBrowserRouter, Navigate, type RouteObject, useLocation } from 'react-router';
 import { ErrorBoundary } from './ErrorBoundary';
 import { Shell } from './Shell';
+import { isReturningLearner } from '@/features/home/seenVersion';
+import { useProgress } from '@/store/progress';
 
 // Each feature is its own chunk so the first paint stays small.
-const HomePage = lazy(() => import('@/features/home/HomePage'));
+const HomePage = lazy(async () => {
+  // The day's plan is on the page of someone who has started: fetched with it, not after it.
+  const [home] = await Promise.all([
+    import('@/features/home/HomePage'),
+    isReturningLearner(useProgress.getState()) && import('@/features/home/TodayCard'),
+  ]);
+  return home;
+});
 const LearnPage = lazy(() => import('@/features/learn/LearnPage'));
 const LessonPage = lazy(() => import('@/features/learn/LessonPage'));
 const PuzzlesPage = lazy(() => import('@/features/puzzles/PuzzlesPage'));
