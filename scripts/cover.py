@@ -1,9 +1,10 @@
 """Draw an ivory rook, a steel knight and a chessboard for the README and the link preview."""
+
 import os
-from pathlib import Path
 import shutil
 import subprocess
 import sys
+from pathlib import Path
 from tempfile import TemporaryDirectory
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -13,14 +14,16 @@ ASSETS = ROOT / "docs/assets"
 
 def board():
     """Project the eight ranks from a single vanishing point, lighting the c-file."""
+
     def vertex(row, col):
-        width = 53 / (1 - row * .07)
+        width = 53 / (1 - row * 0.07)
         return f"{279 + (col - 4) * width:.2f},{265 + (width - 53) * 2.98:.2f}"
 
     for row in range(8):
         for col in range(8):
-            points = " ".join(vertex(row + y, col + x) for x, y in
-                              [(0, 0), (0, 1), (1, 1), (1, 0)])
+            points = " ".join(
+                vertex(row + y, col + x) for x, y in [(0, 0), (0, 1), (1, 1), (1, 0)]
+            )
             dark = (row + col) % 2 == 1
             fill = "#153858" if dark else "#98C4DE"
             if col == 2:
@@ -29,8 +32,10 @@ def board():
     horizon = " ".join(vertex(r, c) for r, c in ((0, 0), (0, 8), (8, 8), (8, 0)))
     yield f'<polygon fill="url(#of-haze)" points="{horizon}"/>\n'
     for col in (2, 3):
-        yield (f'<path d="M{vertex(0, col)}L{vertex(8, col)}" stroke="#FFE9AF" '
-               'stroke-width="2" class="of-file"/>\n')
+        yield (
+            f'<path d="M{vertex(0, col)}L{vertex(8, col)}" stroke="#FFE9AF" '
+            'stroke-width="2" class="of-file"/>\n'
+        )
 
 
 def finishes():
@@ -44,10 +49,15 @@ def finishes():
     }
     gradients = []
     for name, colors in materials.items():
-        stops = "".join(f'<stop offset="{i/(len(colors)-1):.2f}" stop-color="{color}"/>'
-                        for i, color in enumerate(colors))
+        stops = "".join(
+            f'<stop offset="{i / (len(colors) - 1):.2f}" stop-color="{color}"/>'
+            for i, color in enumerate(colors)
+        )
         gradients.append(f'<linearGradient id="of-{name}">{stops}</linearGradient>')
-    return "<defs>\n" + "\n".join(gradients) + """
+    return (
+        "<defs>\n"
+        + "\n".join(gradients)
+        + """
     <linearGradient id="of-haze" x2="0" y2="1">
       <stop stop-color="#FFE49C" stop-opacity=".68"/>
       <stop offset=".13" stop-color="#FFF1C5" stop-opacity=".12"/>
@@ -66,6 +76,7 @@ def finishes():
       @keyframes of-line{0%{opacity:0}53%{opacity:.55}70%{opacity:.28}100%{opacity:1}}
     }
     </style>"""
+    )
 
 
 def plinth(dark=False):
@@ -85,7 +96,8 @@ def plinth(dark=False):
 
 def rook():
     """One continuous crenellated crown above a turned ivory column."""
-    return """
+    return (
+        """
     <g class="of-rook">
     <g transform="translate(150 364)">
       <path fill="#041428" opacity=".46" d="M-56-4L-113 15L-50 25L40 12L62 1Z"/>
@@ -113,12 +125,16 @@ def rook():
       <path d="M-61-219H-32M-14-219H14M32-219H61M-61-178Q0-168 61-178"
             stroke="#FFF9DF" stroke-width="2" fill="none"/>
       <use href="#of-star" x="47" y="-220" class="of-glint"/>
-    """.rstrip() + plinth() + "</g></g>"
+    """.rstrip()
+        + plinth()
+        + "</g></g>"
+    )
 
 
 def knight():
     """A carved steel knight in profile, with the mane turned towards the sun."""
-    return """
+    return (
+        """
     <g transform="translate(384 316) scale(.92)">
       <path d="M-60-6L-82 17L44 22L61 3Z" fill="#081C35" opacity=".56"/>
       <ellipse cy="5" rx="81" ry="11" fill="#041325" opacity=".76"/>
@@ -153,7 +169,10 @@ def knight():
             fill="none" stroke="#5595BF" stroke-width="2.2"/>
       <path d="M-43-52Q0-44 45-52" stroke="url(#of-gold)" stroke-width="4" fill="none"/>
       <use href="#of-star" x="-35" y="-206" class="of-glint"/>
-    """.rstrip() + plinth(dark=True) + "</g>"
+    """.rstrip()
+        + plinth(dark=True)
+        + "</g>"
+    )
 
 
 def main():
@@ -168,15 +187,29 @@ def main():
             group = '<g class="birds"'
             if landscape.count(group) != 1:
                 raise ValueError(f"Check the flock placement in {sky.name}")
-            landscape = landscape.replace(group, group + ' transform="translate(-321 30)"')
+            landscape = landscape.replace(
+                group, group + ' transform="translate(-321 30)"'
+            )
             background = f'<g transform="translate(37 0)">{landscape}</g>'
             drawing = background + finishes() + "".join(board()) + knight() + rook()
             (work / f"chess{suffix}.svg").write_text(drawing, encoding="utf8")
-        subprocess.run([sys.executable, "-X", "utf8", str(KIT / "tools/make-cover.py"),
-                        str(work / "cover.toml"), "--out", str(work)], check=True)
+        subprocess.run(
+            [
+                sys.executable,
+                "-X",
+                "utf8",
+                str(KIT / "tools/make-cover.py"),
+                str(work / "cover.toml"),
+                "--out",
+                str(work),
+            ],
+            check=True,
+        )
         for mode in ("dark", "light"):
             shutil.copyfile(work / f"cover-{mode}.svg", ASSETS / f"cover-{mode}.svg")
-            shutil.copyfile(work / f"cover-{mode}.png", ASSETS / f"cover-{mode}-still.png")
+            shutil.copyfile(
+                work / f"cover-{mode}.png", ASSETS / f"cover-{mode}-still.png"
+            )
         shutil.copyfile(work / "social-dark.png", ROOT / "public/social.png")
     print("[ok] Updated both covers, their still frames and public/social.png")
 
