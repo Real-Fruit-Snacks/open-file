@@ -113,11 +113,21 @@ export default function HomePage() {
     () => buildInsights(Object.values(storedGames), player, progress.games).workOn,
     [storedGames, player, progress.games],
   );
+  // Someone who has started gets their day first; the introduction is for newcomers.
+  const returning = isReturningLearner(progress);
   const plan = useMemo(
     () =>
-      buildDailyPlan(progress, { cards: repertoireCards, custom: customRepertoires }, now, workOn),
+      returning
+        ? buildDailyPlan(
+            progress,
+            { cards: repertoireCards, custom: customRepertoires },
+            now,
+            workOn,
+          )
+        : null,
     // eslint-disable-next-line react-hooks/exhaustive-deps -- the plan depends on these slices only
     [
+      returning,
       progress.daily,
       progress.attempts,
       progress.puzzleReviews,
@@ -139,11 +149,10 @@ export default function HomePage() {
   }, []);
 
   const hasActivity = hasLearnerActivity(progress);
-  // Someone who has started gets their day first; the introduction is for newcomers.
-  const returning = isReturningLearner(progress);
   const nextLesson = LESSON_META.find((l) => !progress.lessons[l.id]?.completedAt);
-  const minutesLeft = plan.items.filter((i) => !i.done).reduce((sum, i) => sum + i.minutes, 0);
-  const moreThan = plan.items.some((i) => !i.done && i.moreThan);
+  const todo = plan?.items.filter((i) => !i.done) ?? [];
+  const minutesLeft = todo.reduce((sum, i) => sum + i.minutes, 0);
+  const moreThan = todo.some((i) => i.moreThan);
 
   return (
     <div>
@@ -192,7 +201,7 @@ export default function HomePage() {
         </div>
       )}
 
-      {returning ? (
+      {plan ? (
         <section
           className="home__today home__today--first card"
           aria-labelledby="today-title"

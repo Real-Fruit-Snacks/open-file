@@ -1,6 +1,16 @@
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import type * as TreeModule from '@/chess/tree';
+import { GameTree, parsePgnCached, type TreeNode } from '@/chess/tree';
+import { cardKey, isLearnerMove } from '@/features/openings/model';
+import { BUILT_IN_REPERTOIRES } from '@/features/openings/repertoires';
 import { localDateKey } from '@/lib/dates';
+import { newCard, reviewCard, type SrsCard } from '@/lib/srs';
 import { buildDailyPlan, weakestTheme } from './dailyPlan';
+
+vi.mock('@/chess/tree', async (importOriginal) => {
+  const actual = await importOriginal<typeof TreeModule>();
+  return { ...actual, parsePgnCached: vi.fn(actual.parsePgnCached) };
+});
 
 const now = new Date('2026-09-29T12:00:00').getTime();
 const today = localDateKey(new Date(now));
@@ -179,6 +189,89 @@ describe('buildDailyPlan', () => {
       now,
     );
     expect(solved.items.find((i) => i.id === 'openingTactics')?.done).toBe(true);
+  });
+});
+
+describe('opening reviews', () => {
+  const DAY = 86_400_000;
+  const parse = vi.mocked(parsePgnCached);
+  beforeEach(() => {
+    parse.mockClear();
+  });
+
+  /** Cards for the first `learned` learner moves of a repertoire, the first `due` of them due. */
+  function studied(
+    rep: { id: string; color: 'white' | 'black'; pgn: string },
+    learned: number,
+    due: number,
+  ): Record<string, SrsCard> {
+    const moves: TreeNode[] = [];
+    const walk = (node: TreeNode) => {
+      for (const child of node.children) {
+        if (isLearnerMove(child, rep.color)) moves.push(child);
+        walk(child);
+      }
+    };
+    walk(GameTree.fromPgn(rep.pgn).root);
+    expect(moves.length).toBeGreaterThanOrEqual(learned);
+    const card = reviewCard(newCard(now - 10 * DAY), 4, now - 10 * DAY);
+    return Object.fromEntries(
+      moves
+        .slice(0, learned)
+        .map((move, i) => [
+          `${rep.id}|${cardKey(move)}`,
+          { ...card, due: i < due ? now - DAY : now + DAY },
+        ]),
+    );
+  }
+
+  const openingItems = (cards: Record<string, SrsCard>, custom: typeof CUSTOM = []) =>
+    buildDailyPlan(progress(), { cards, custom }, now).items.filter((i) =>
+      i.id.startsWith('opening'),
+    );
+
+  const CUSTOM = [
+    { id: 'custom-a', name: 'Mine', color: 'white' as const, pgn: '1. b3 e5 2. Bb2', createdAt: 1 },
+    { id: 'custom-b', name: 'Unused', color: 'black' as const, pgn: '1. e4 b6', createdAt: 2 },
+  ];
+
+  it('reads no repertoire when none has been studied', () => {
+    expect(openingItems({}, CUSTOM)).toEqual([]);
+    expect(parse).not.toHaveBeenCalled();
+  });
+
+  it('counts the due moves of the studied repertoires and reads only those', () => {
+    const [first, , third] = BUILT_IN_REPERTOIRES;
+    const cards = {
+      ...studied(first!, 3, 2),
+      ...studied(third!, 5, 1),
+      ...studied(CUSTOM[0]!, 2, 2),
+    };
+    const items = openingItems(cards, CUSTOM);
+    expect(items[0]).toMatchObject({ id: 'openings', detail: '5 moves due', done: false });
+    // The built-in repertoire with the most learned moves.
+    expect(items[1]).toMatchObject({
+      id: 'openingTactics',
+      title: `Tactics from the ${third!.name}`,
+    });
+    expect(parse.mock.calls.map(([pgn]) => pgn)).toEqual([first!.pgn, third!.pgn, CUSTOM[0]!.pgn]);
+  });
+
+  it('counts every repertoire when all have been studied', () => {
+    const favourite = BUILT_IN_REPERTOIRES.at(-1)!;
+    const cards = Object.assign(
+      {},
+      ...BUILT_IN_REPERTOIRES.map((rep) => studied(rep, rep === favourite ? 4 : 3, 1)),
+    ) as Record<string, SrsCard>;
+    const items = openingItems(cards);
+    expect(items[0]?.detail).toBe(`${BUILT_IN_REPERTOIRES.length} moves due`);
+    expect(items[1]?.title).toBe(`Tactics from the ${favourite.name}`);
+    expect(parse).toHaveBeenCalledTimes(BUILT_IN_REPERTOIRES.length);
+  });
+
+  it('says nothing is due once the studied moves are all scheduled for later', () => {
+    const items = openingItems(studied(BUILT_IN_REPERTOIRES[0]!, 3, 0));
+    expect(items[0]).toMatchObject({ detail: 'Nothing due today', done: true });
   });
 });
 

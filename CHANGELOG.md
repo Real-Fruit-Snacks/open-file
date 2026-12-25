@@ -6,6 +6,10 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- The home page responds sooner on a phone: it reads only the opening repertoires you have studied.
+
 ## [0.33.2] - 2026-12-20
 
 ### Fixed

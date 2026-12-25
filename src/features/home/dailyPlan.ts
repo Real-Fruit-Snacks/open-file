@@ -234,13 +234,11 @@ export function buildDailyPlan(
   // The built-in repertoire with the most learned moves supplies "tactics from your openings".
   let bestRepertoire: { id: string; name: string; tag: string; learned: number } | null = null;
   for (const rep of all) {
+    // Without cards nothing is learned or due, and reading all sixteen takes a phone over a second.
+    const cards = cardsFor(repertoire.cards, rep.id);
+    if (Object.keys(cards).length === 0) continue;
     try {
-      const stats = repertoireStats(
-        parsePgnCached(rep.pgn),
-        rep.color,
-        cardsFor(repertoire.cards, rep.id),
-        now,
-      );
+      const stats = repertoireStats(parsePgnCached(rep.pgn), rep.color, cards, now);
       openingDue += stats.due;
       openingLearned += stats.learned;
       const builtIn = BUILT_IN_REPERTOIRES.find((r) => r.id === rep.id);
