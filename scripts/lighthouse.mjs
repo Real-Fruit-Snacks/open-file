@@ -20,7 +20,9 @@ import lighthouse from 'lighthouse';
 const BASE = process.env.LIGHTHOUSE_BASE ?? 'http://127.0.0.1:4173';
 const PAGES = ['/', '/puzzles', '/play', '/learn', '/settings'];
 const FLOORS = { accessibility: 0.95, 'best-practices': 0.9, seo: 0.9 };
-const PERF_FLOOR = 0.5;
+// On GitHub's runners the pages score 79 to 90, a point or three apart from one run to the next. At
+// 0.5 this let through a home page that spent two seconds parsing openings, at 51 to 64.
+const PERF_FLOOR = 0.7;
 const CLS_LIMIT = 0.1;
 const BINARY_AUDITS = ['label-content-name-mismatch', 'color-contrast', 'errors-in-console'];
 
