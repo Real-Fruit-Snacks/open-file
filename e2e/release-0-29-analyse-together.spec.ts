@@ -107,7 +107,8 @@ test.describe('analyse together, 0.29', () => {
     await white.getByRole('dialog').getByTestId('analyse-together').click();
     await inRoom(white, 1);
     const room = new URL(white.url()).pathname;
-    const blackEnd = black.getByRole('dialog');
+    // By name: the resignation's question is still fading out as the end of the game opens.
+    const blackEnd = black.getByRole('dialog', { name: 'You lost' });
     await expect(blackEnd).toContainText('Patient Bishop is analysing the game: join them.');
     await blackEnd.getByRole('button', { name: 'Join the analysis' }).click();
     await inRoom(black, 2);

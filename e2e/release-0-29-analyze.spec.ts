@@ -271,6 +271,10 @@ const MISSED_MATE = `[White "You"]
 1. e4 e5 2. Bc4 Nc6 3. Qh5 Nf6 4. Nc3 Nxh5 0-1`;
 
 test.describe('fix your mistakes', () => {
+  // No service worker: its "ready to work offline" toast must not land on a button mid-test (on a
+  // slow phone run, the click on "Fix your mistakes" went nowhere; as in "human moves").
+  test.use({ serviceWorkers: 'block' });
+
   test('steps through the learner’s mistakes, judges each try and puts the board back', async ({
     page,
   }) => {
