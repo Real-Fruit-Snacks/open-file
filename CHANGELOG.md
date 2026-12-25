@@ -14,6 +14,8 @@ All notable changes to this project are documented here. The format follows
 ### Fixed
 
 - Keep the keyboard focus where you left it in Safari. Opening a settings tab, or another page that can ask you to confirm something, could move it to a hidden button.
+- Press Start on the new game screen while a notice is showing, such as the one for a new version. The notice used to cover the button.
+- Keep Start's bar directly above the bottom bar on phones, without a strip of the form between them.
 
 ## [0.33.2] - 2026-12-20
 
