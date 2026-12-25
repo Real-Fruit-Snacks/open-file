@@ -1,5 +1,5 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { MemoryRouter } from 'react-router';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import {
@@ -176,6 +176,36 @@ describe('ConfirmDialog', () => {
     expect(onConfirm).toHaveBeenCalledTimes(1);
     expect(onClose).toHaveBeenCalledTimes(1);
     expect(dialog).not.toHaveAttribute('open');
+  });
+
+  it('leaves the focus alone until a dangerous question opens, then puts it on cancel', () => {
+    const ask = (open: boolean) => (
+      <ConfirmDialog
+        open={open}
+        title="Reset the rating?"
+        confirmLabel="Reset"
+        danger
+        onConfirm={() => undefined}
+        onClose={() => undefined}
+      >
+        <p>
+          See <a href="#rating">how it is worked out</a>.
+        </p>
+      </ConfirmDialog>
+    );
+    const page = (question: ReactNode) => (
+      <>
+        <button type="button">Tab</button>
+        {question}
+      </>
+    );
+    const { rerender } = render(page(null));
+    const tab = screen.getByRole('button', { name: 'Tab' });
+    tab.focus();
+    rerender(page(ask(false)));
+    expect(tab).toHaveFocus();
+    rerender(page(ask(true)));
+    expect(screen.getByTestId('confirm-cancel')).toHaveFocus();
   });
 
   it('cancelling closes without confirming', () => {
