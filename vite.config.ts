@@ -354,6 +354,9 @@ export default defineConfig(({ mode }) => {
       environment: 'jsdom',
       globals: false,
       setupFiles: ['./src/test/vmGlobals.ts', './src/test/setup.ts'],
+      // Compiling modules and starting processes count towards a test's time: the slowest pass in
+      // about a second alone, but ran past the default 5 s with every core busy.
+      testTimeout: 15_000,
       // Stylesheets are stubbed out of component tests; only their text is
       // served (`?raw`), for the stylesheet-scope test in src/styles.
       css: { include: [/\.css\?raw$/] },
