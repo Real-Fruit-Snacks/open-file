@@ -10,55 +10,47 @@ import {
   Button,
   Card,
   ConfirmDialog,
-  Kbd,
   LinkButton,
   ProgressBar,
   Segmented,
   Spinner,
-  Stat,
-  Switch,
 } from '@/components/ui';
 import { toast } from '@/components/ui/toastStore';
 import { useEngine } from '@/engine/useEngine';
 import { formatDate, formatDuration, localDateKey } from '@/lib/dates';
 import { formatCount, NONE } from '@/lib/format';
 import { safeSourceUrl } from '@/lib/gameImport';
-import { formatRatingWithRd, isProvisional } from '@/lib/glicko';
+import { formatRatingWithRd } from '@/lib/glicko';
 import { CALIBRATION_PUZZLES, formatRating, STARTING_RATINGS } from '@/lib/rating';
 import { shortcutKey } from '@/lib/shortcutKey';
 import { siteConfig } from '@/site.config';
-import { puzzleStreak, useProgress } from '@/store/progress';
+import { useProgress } from '@/store/progress';
 import { useSettings } from '@/store/settings';
 import { isOwnPuzzleId, type OwnPuzzle, verifyOwnPuzzleMove } from './ownPuzzles';
-import {
-  dailyPuzzle,
-  findPuzzleById,
-  loadPuzzleIndex,
-  matchesOpening,
-  openingTagName,
-  type Puzzle,
-  type PuzzleIndex,
-  PuzzleLoadError,
-  selectPuzzle,
-} from './puzzleService';
+import { loadPuzzleIndex, matchesOpening, type Puzzle, type PuzzleIndex } from './puzzleService';
 import { OpeningCatalog } from './OpeningCatalog';
 import { WoodpeckerPanel } from './WoodpeckerPanel';
-import { WOODPECKER_NEAR } from './woodpecker';
 import { RushTrainer } from './RushTrainer';
 import { BlindTrainer } from './BlindTrainer';
-import { PRACTICE_GROUPS, THEMES, themeDescription, themeName } from './themes';
+import { PRACTICE_GROUPS, THEMES, themeName } from './themes';
 import { ListNoMatch, ListSearch } from '@/components/list/ListSearch';
 import { buildThemeReport, themeBaseline } from '@/features/progress/themeReport';
 import { matchesAllWords } from '@/lib/textMatch';
-import { type PuzzleOutcomeEvent, usePuzzleTrainer, type VerifyMove } from './usePuzzleTrainer';
+import {
+  type PuzzleOutcomeEvent,
+  type UsePuzzleTrainer,
+  usePuzzleTrainer,
+  type VerifyMove,
+} from './usePuzzleTrainer';
+import type { PuzzleMode } from './modes';
+import { nextPuzzle } from './nextPuzzle';
+import { SessionCard } from './SessionCard';
+import { TrainerActions } from './TrainerActions';
 import './puzzles.css';
 import { Icon } from '@/components/ui';
 import { LichessPending } from './LichessPending';
 
-type Mode =
-  'rated' | 'daily' | 'themes' | 'openings' | 'rush' | 'blind' | 'review' | 'mine' | 'woodpecker';
-
-const MODES: readonly Mode[] = [
+const MODES: readonly PuzzleMode[] = [
   'rated',
   'daily',
   'themes',
@@ -71,7 +63,7 @@ const MODES: readonly Mode[] = [
 ];
 
 /** The tab title of each mode ("Daily puzzle · Open File"). */
-const MODE_TITLES: Record<Mode, string> = {
+const MODE_TITLES: Record<PuzzleMode, string> = {
   rated: 'Rated puzzles',
   daily: 'Daily puzzle',
   themes: 'Puzzles by theme',
@@ -82,9 +74,6 @@ const MODE_TITLES: Record<Mode, string> = {
   mine: 'My puzzles',
   woodpecker: 'Woodpecker',
 };
-
-/** Due puzzles tried in turn when the first cannot be loaded (offline) or is gone. */
-const REVIEW_TRIES = 5;
 
 /** Reads `?opening=a,b` — every tag a repertoire card covers. */
 function openingTags(param: string | null): string[] {
@@ -114,7 +103,7 @@ export default function PuzzlesPage() {
   }, [params.mode]);
 
   const knownMode = params.mode === undefined || (MODES as readonly string[]).includes(params.mode);
-  const mode: Mode = knownMode && params.mode ? (params.mode as Mode) : 'rated';
+  const mode: PuzzleMode = knownMode && params.mode ? (params.mode as PuzzleMode) : 'rated';
   const themeFilter = searchParams.get('theme');
   const openingFilter = searchParams.get('opening');
   const puzzleId = searchParams.get('id');
@@ -492,6 +481,30 @@ function ThemeCatalog() {
   );
 }
 
+/** Where the solve stands, in a line. */
+function trainerStatus(trainer: UsePuzzleTrainer): string {
+  switch (trainer.phase) {
+    case 'intro':
+      return 'Watch the opponent’s move…';
+    case 'solving':
+      return trainer.position.check ? 'Your move — you are in check!' : 'Your move.';
+    case 'checking':
+      return 'Not the stored move — asking the engine whether it is as good…';
+    case 'replying':
+      return 'Good move! Opponent replies…';
+    case 'solved':
+      return trainer.solutionShown
+        ? 'That is the solution.'
+        : trainer.practiceAfterFail
+          ? 'Solved (after a miss).'
+          : 'Puzzle solved!';
+    case 'failed':
+      return 'Not the best move.';
+    default:
+      return '';
+  }
+}
+
 /* ------------------------------------------------------------------ */
 /* The trainer                                                        */
 /* ------------------------------------------------------------------ */
@@ -503,7 +516,7 @@ function Trainer({
   ratingHint,
   onQueueEmpty,
 }: {
-  mode: Mode;
+  mode: PuzzleMode;
   theme: string | null;
   /** Lichess opening tags to draw puzzles from (by-opening practice; a repertoire has several). */
   openings: string[];
@@ -516,7 +529,6 @@ function Trainer({
   const progress = useProgress();
   const autoNext = useSettings((s) => s.puzzleAutoNext);
   const shortcutsOn = useSettings((s) => s.keyboardShortcuts);
-  const updateSettings = useSettings((s) => s.update);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [lastDelta, setLastDelta] = useState<number | null>(null);
@@ -524,6 +536,8 @@ function Trainer({
   const [sessionFailed, setSessionFailed] = useState(0);
   const rated = mode === 'rated' && !puzzleId;
   const opening = openings[0] ?? null;
+  /** One puzzle by itself (today's, or one asked for by its id): there is no next. */
+  const single = !!puzzleId || mode === 'daily';
   const trainerRef = useRef<HTMLDivElement>(null);
   const boardRef = useRef<HTMLDivElement>(null);
   // "Next" hands focus to the board once the new puzzle is ready for a move.
@@ -599,100 +613,20 @@ function Trainer({
     setError(null);
     setLastDelta(null);
     try {
-      let puzzle: Puzzle | null = null;
-      if (puzzleId) {
-        puzzle = await findPuzzleById(puzzleId, ratingHint);
-        if (!puzzle) throw new Error(`Puzzle "${puzzleId}" is not in the bundled set.`);
-      } else if (mode === 'daily') {
-        const day = localDateKey();
-        dailyDayRef.current = day;
-        puzzle = await dailyPuzzle(day);
-      } else if (mode === 'mine') {
-        const state = useProgress.getState();
-        const all = Object.values(state.ownPuzzles);
-        const others = all.filter((p) => p.id !== currentIdRef.current);
-        const own = others.length > 0 ? others : all;
-        if (own.length === 0) throw new Error('No puzzles from your games yet.');
-        // Least recently attempted first (never attempted before everything else).
-        const lastAttempt = new Map<string, number>();
-        for (const a of state.attempts) {
-          if (!lastAttempt.has(a.id)) lastAttempt.set(a.id, a.at);
-        }
-        own.sort((a, b) => (lastAttempt.get(a.id) ?? 0) - (lastAttempt.get(b.id) ?? 0));
-        puzzle = own[0] ?? null;
-      } else if (mode === 'woodpecker') {
-        const set = useProgress.getState().woodpecker;
-        const id = set?.current ? set.puzzleIds[set.current.index] : undefined;
-        if (!set?.current || !id) {
-          queueEmptyRef.current?.();
-          return;
-        }
-        // The set's rating, not the puzzle's: its puzzles lie around it, in more than one band.
-        puzzle = await findPuzzleById(id, set.rating, { near: WOODPECKER_NEAR });
-        if (!puzzle) {
-          // The bundled set changed since the Woodpecker set was made: drop the puzzle
-          // from the set without counting it as solved.
-          useProgress.getState().skipWoodpeckerPuzzle(id);
-          throw new Error('That puzzle is no longer in the bundled set — it was skipped.');
-        }
-      } else if (mode === 'review') {
-        const due = dueReviews(useProgress.getState().puzzleReviews, Date.now());
-        // The card just shown goes last, so "Next" moves on while others are due.
-        const ordered = [
-          ...due.filter((c) => c.id !== currentIdRef.current),
-          ...due.filter((c) => c.id === currentIdRef.current),
-        ];
-        if (ordered.length === 0) {
-          queueEmptyRef.current?.();
-          return;
-        }
-        // Offline, a due puzzle whose file is not stored is passed over for one that is.
-        let unreachable: PuzzleLoadError | null = null;
-        for (const card of ordered.slice(0, REVIEW_TRIES)) {
-          let found: Puzzle | null;
-          try {
-            found = await findPuzzleById(card.id, card.rating);
-          } catch (err) {
-            if (!(err instanceof PuzzleLoadError)) throw err;
-            unreachable ??= err;
-            continue;
-          }
-          if (found) {
-            puzzle = found;
-            break;
-          }
-          // The bundled set changed since it was queued; drop it and move on.
-          useProgress.getState().dismissReview(card.id);
-          toast('A due puzzle is no longer in the bundled set — it was removed from the list.', {
-            tone: 'info',
-          });
-        }
-        if (!puzzle) {
-          if (unreachable) throw unreachable;
-          if (dueReviews(useProgress.getState().puzzleReviews, Date.now()).length === 0) {
-            queueEmptyRef.current?.();
-            return;
-          }
-          throw new Error(
-            'Those due puzzles were no longer in the bundled set. Retry for the next.',
-          );
-        }
-      } else {
-        const state = useProgress.getState();
-        puzzle = await selectPuzzle({
-          rating: state.puzzleRating,
-          seen: state.seen,
-          themes: theme ? [theme] : undefined,
-          openings: openings.length ? openings : undefined,
-          excludeId: currentIdRef.current,
-        });
-      }
+      const day = localDateKey();
+      if (mode === 'daily' && !puzzleId) dailyDayRef.current = day;
+      const puzzle = await nextPuzzle({
+        mode,
+        theme,
+        openings,
+        puzzleId,
+        ratingHint,
+        day,
+        currentId: currentIdRef.current,
+      });
       if (!puzzle) {
-        throw new Error(
-          opening
-            ? 'No puzzles from that opening yet. Try another.'
-            : 'No puzzles matched. Try another theme.',
-        );
+        queueEmptyRef.current?.();
+        return;
       }
       currentIdRef.current = puzzle.id;
       load(puzzle);
@@ -701,7 +635,7 @@ function Trainer({
     } finally {
       setLoading(false);
     }
-  }, [mode, theme, opening, openings, puzzleId, ratingHint, load]);
+  }, [mode, theme, openings, puzzleId, ratingHint, load]);
 
   useEffect(() => {
     void next();
@@ -766,32 +700,8 @@ function Trainer({
   const dailyDone =
     mode === 'daily' && progress.daily?.date === localDateKey() && progress.daily.outcome !== null;
 
-  const statusText = useMemo(() => {
-    switch (trainer.phase) {
-      case 'intro':
-        return 'Watch the opponent’s move…';
-      case 'solving':
-        return trainer.position.check ? 'Your move — you are in check!' : 'Your move.';
-      case 'checking':
-        return 'Not the stored move — asking the engine whether it is as good…';
-      case 'replying':
-        return 'Good move! Opponent replies…';
-      case 'solved':
-        return trainer.solutionShown
-          ? 'That is the solution.'
-          : trainer.practiceAfterFail
-            ? 'Solved (after a miss).'
-            : 'Puzzle solved!';
-      case 'failed':
-        return 'Not the best move.';
-      default:
-        return '';
-    }
-  }, [trainer.phase, trainer.position.check, trainer.practiceAfterFail, trainer.solutionShown]);
-
   const puzzle = trainer.puzzle;
   const solverIsMoving = trainer.phase === 'solving';
-  const streak = puzzleStreak(progress);
 
   return (
     <div className="trainer" ref={trainerRef}>
@@ -849,7 +759,7 @@ function Trainer({
             <span className="mono muted small">{formatDuration(trainer.elapsedMs)}</span>
           </div>
           <p className={`puzzle-status puzzle-status--${trainer.phase}`} role="status">
-            {statusText}
+            {trainerStatus(trainer)}
           </p>
           {trainer.position.total > 1 ? (
             <ProgressBar
@@ -859,61 +769,12 @@ function Trainer({
             />
           ) : null}
 
-          <div className="puzzle-actions">
-            {trainer.phase === 'solving' ||
-            trainer.phase === 'checking' ||
-            trainer.phase === 'replying' ? (
-              <>
-                <Button onClick={trainer.hint} disabled={trainer.phase !== 'solving'}>
-                  {trainer.hintLevel === 0
-                    ? 'Hint'
-                    : trainer.hintLevel === 1
-                      ? 'Show move'
-                      : 'Hint shown'}{' '}
-                  {shortcutsOn ? <Kbd>H</Kbd> : null}
-                </Button>
-                <Button
-                  variant="ghost"
-                  onClick={trainer.showSolution}
-                  disabled={trainer.phase === 'checking'}
-                >
-                  Solution {shortcutsOn ? <Kbd>S</Kbd> : null}
-                </Button>
-              </>
-            ) : null}
-            {trainer.phase === 'failed' ? (
-              <>
-                <Button variant="primary" onClick={trainer.retry}>
-                  Try again
-                </Button>
-                <Button onClick={trainer.showSolution}>Show solution</Button>
-                {!puzzleId && mode !== 'daily' ? (
-                  <Button variant="ghost" onClick={nextAndFocus}>
-                    Skip {shortcutsOn ? <Kbd>N</Kbd> : null}
-                  </Button>
-                ) : null}
-              </>
-            ) : null}
-            {trainer.phase === 'solved' && !puzzleId && mode !== 'daily' ? (
-              <Button variant="primary" onClick={nextAndFocus} autoFocus>
-                Next puzzle {shortcutsOn ? <Kbd>N</Kbd> : null}
-              </Button>
-            ) : null}
-            {trainer.phase === 'solved' ? (
-              <LinkButton
-                variant="ghost"
-                to={`/play/computer?fen=${encodeURIComponent(trainer.position.fen)}&color=${trainer.solverColor}`}
-                title="Continue the game from here against the engine"
-              >
-                Play it out
-              </LinkButton>
-            ) : null}
-            {trainer.phase === 'solved' && (mode === 'daily' || puzzleId) ? (
-              <LinkButton variant="primary" to="/puzzles">
-                Keep training
-              </LinkButton>
-            ) : null}
-          </div>
+          <TrainerActions
+            trainer={trainer}
+            shortcutsOn={shortcutsOn}
+            single={single}
+            onNext={nextAndFocus}
+          />
 
           {lastDelta !== null ? (
             <p
@@ -957,71 +818,15 @@ function Trainer({
           ) : null}
         </Card>
 
-        <Card>
-          <div className="puzzle-stats">
-            {rated ? (
-              <Stat
-                value={formatRating(progress.puzzleRating)}
-                label={
-                  <span data-testid="rating-label">
-                    Puzzle rating ± {Math.round(progress.puzzleRd)}
-                    {isProvisional({ rd: progress.puzzleRd }) ? ' · provisional' : ''}
-                  </span>
-                }
-              />
-            ) : mode === 'daily' && !puzzleId ? (
-              <DailyStat />
-            ) : (
-              <Stat
-                value={
-                  theme
-                    ? themeName(theme)
-                    : opening
-                      ? openings.length > 1
-                        ? `${openingTagName(opening)} +${openings.length - 1}`
-                        : openingTagName(opening)
-                      : mode === 'woodpecker'
-                        ? 'Woodpecker'
-                        : mode === 'daily'
-                          ? 'Daily'
-                          : mode === 'review'
-                            ? 'Due'
-                            : mode === 'mine'
-                              ? 'My puzzles'
-                              : 'Practice'
-                }
-                label="Unrated practice"
-              />
-            )}
-            <Stat
-              value={`${sessionSolved} / ${sessionSolved + sessionFailed}`}
-              label="Solved this session"
-            />
-            <Stat value={streak.current} label={`Day streak (best ${streak.best})`} />
-          </div>
-          {theme ? (
-            <p className="small muted" style={{ marginTop: 12, marginBottom: 0 }}>
-              {themeDescription(theme)} <Link to="/puzzles/themes">All themes</Link>
-            </p>
-          ) : opening ? (
-            <p className="small muted" style={{ marginTop: 12, marginBottom: 0 }}>
-              Tactics that arose from{' '}
-              {openings.length > 1
-                ? `these openings in real games: ${openings.map(openingTagName).join(', ')}`
-                : `the ${openingTagName(opening)} in real games`}
-              . <Link to="/puzzles/openings">All openings</Link>
-            </p>
-          ) : null}
-          {!puzzleId && mode !== 'daily' ? (
-            <div className="puzzle-autonext">
-              <Switch
-                checked={autoNext}
-                onChange={(v) => updateSettings({ puzzleAutoNext: v })}
-                label="Auto-advance after a solve"
-              />
-            </div>
-          ) : null}
-        </Card>
+        <SessionCard
+          mode={mode}
+          theme={theme}
+          openings={openings}
+          puzzleId={puzzleId}
+          rated={rated}
+          solved={sessionSolved}
+          failed={sessionFailed}
+        />
 
         {puzzle ? (
           <Card>
@@ -1050,24 +855,6 @@ function Trainer({
   );
 }
 
-/** Today's date, and how long until the next daily puzzle (at local midnight). */
-function DailyStat() {
-  const now = useNow(60_000);
-  const midnight = new Date(now);
-  midnight.setHours(24, 0, 0, 0);
-  const minutes = Math.max(1, Math.ceil((midnight.getTime() - now) / 60_000));
-  const hours = Math.floor(minutes / 60);
-  const left = hours > 0 ? `${hours} h ${minutes % 60} min` : `${minutes} min`;
-  return (
-    <Stat
-      value={new Intl.DateTimeFormat(siteConfig.locale, { day: 'numeric', month: 'short' }).format(
-        now,
-      )}
-      label={<span data-testid="daily-next">Daily puzzle · the next in {left}</span>}
-    />
-  );
-}
-
 /* ------------------------------------------------------------------ */
 /* About this puzzle: source, themes, bookmark                          */
 /* ------------------------------------------------------------------ */
@@ -1080,7 +867,7 @@ function PuzzleAbout({
 }: {
   puzzle: Puzzle;
   fen: string;
-  mode: Mode;
+  mode: PuzzleMode;
   /** Solved or failed: its themes no longer give the answer away. */
   done: boolean;
   onRemoved?: () => void;
