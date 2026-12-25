@@ -197,7 +197,7 @@ a second start recognises it.
 Sync between devices and live games work from the copy when the computer is online, as long as the
 relay lists `http://localhost:8064` in `ALLOWED_ORIGINS` (`relay/wrangler.jsonc` does).
 
-To make the copy yourself — Node, Go 1.24 or newer and `zip`:
+To make the copy yourself — Node, Go 1.26 or newer and `zip`:
 
 ```bash
 npm run build              # for the root of a site, with the full engine and the human-like opponent

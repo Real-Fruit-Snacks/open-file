@@ -10,7 +10,7 @@ Start Open File
 Extract the whole ZIP first. Keep the files together.
 
 Windows    Double-click "Start Open File.exe" (x64).
-macOS      Open "Start Open File.command" (Apple silicon or Intel).
+macOS 12+  Open "Start Open File.command" (Apple silicon or Intel).
 Linux      Run ./start-open-file.sh in a terminal (x64 or Arm64).
 
 If your computer blocks a launcher, leave its protections in place.

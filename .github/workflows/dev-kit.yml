@@ -49,6 +49,8 @@ jobs:
       - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7
         with:
           go-version-file: launcher/go.mod
+          # The newest patch release of that Go: they carry its security fixes.
+          check-latest: true
           cache: false
 
       # The release's checksums so far (the offline copy's), for the kit's to join.
