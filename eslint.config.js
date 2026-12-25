@@ -5,6 +5,26 @@ import reactRefresh from 'eslint-plugin-react-refresh';
 import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
+/**
+ * How many ways through one function: more is hard to change without breaking one. The functions
+ * that were over the limit when it came keep their figure as a ceiling, so they can only shrink:
+ * move a part out rather than raise a number, and drop the entry once it fits the limit.
+ */
+const COMPLEXITY_LIMIT = 60;
+const COMPLEXITY_CEILINGS = {
+  'relay/src/live/room.mjs': 72,
+  'src/features/analyze/AnalyzePage.tsx': 66,
+  'src/features/analyze/commentary.ts': 64,
+  'src/features/analyze/positionReport.ts': 104,
+  'src/features/arcade/HandAndBrainPage.tsx': 71,
+  'src/features/drills/VisionDrill.tsx': 63,
+  'src/features/live/AnalysisRoomPage.tsx': 69,
+  'src/features/live/LiveGamePage.tsx': 98,
+  'src/features/openings/RepertoirePage.tsx': 78,
+  'src/features/play/PlayPage.tsx': 72,
+  'src/lib/sync/merge.ts': 70,
+};
+
 export default tseslint.config(
   {
     ignores: [
@@ -113,6 +133,11 @@ export default tseslint.config(
     files: ['src/app/routes.tsx'],
     rules: { 'react-refresh/only-export-components': 'off' },
   },
+  { rules: { complexity: ['error', COMPLEXITY_LIMIT] } },
+  ...Object.entries(COMPLEXITY_CEILINGS).map(([file, ceiling]) => ({
+    files: [file],
+    rules: { complexity: /** @type {['error', number]} */ (['error', ceiling]) },
+  })),
   // Tests
   {
     files: [
