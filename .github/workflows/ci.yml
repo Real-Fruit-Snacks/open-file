@@ -319,6 +319,31 @@ jobs:
           path: playwright-report/
           retention-days: 3
 
+  # A signed record of the commit and workflow the copy came from, which a download is checked
+  # against (docs/USAGE.md). A job of its own, so that nothing else in CI may sign; a signing
+  # service that is down does not hold up a deploy.
+  attest:
+    name: Attest the offline copy
+    needs: offline
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    continue-on-error: true
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    steps:
+      - name: Download the tested copy
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: offline-copy
+          path: release/
+
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: release/open-file-*-offline.zip
+
   production-path:
     name: Production base path (desktop Chromium)
     needs: changes

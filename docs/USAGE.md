@@ -60,6 +60,20 @@ Take back the move, then try a double check with the knight.
 - **Standalone offline zip:** Every [release](https://github.com/Real-Fruit-Snacks/open-file/releases/latest) includes `open-file-<version>-offline.zip` (about 190 MB). Unzip it and double-click **Start Open File** (`.exe` on Windows, `.command` on macOS, `start-open-file.sh` on Linux) to run at `http://localhost:8064/` with no internet connection.
 - **Offline Windows dev kit:** Each release also includes `open-file-<version>-dev-windows-x64.zip` (about 420 MB) with packages, engine, model, and browser for offline development ([Developing offline](../CONTRIBUTING.md#developing-offline)).
 
+### Checking a Download
+
+Each release lists the SHA-256 of its zips in `SHA256SUMS.txt`. With that file beside the zip:
+
+- **Windows** (PowerShell): `Get-FileHash .\open-file-<version>-offline.zip`, then compare the hash with the line in the file.
+- **macOS:** `shasum -a 256 --ignore-missing -c SHA256SUMS.txt`
+- **Linux:** `sha256sum --ignore-missing -c SHA256SUMS.txt`
+
+Releases after 0.33.2 also carry a signed record of the commit and workflow that built each zip. The [GitHub CLI](https://cli.github.com/) checks it:
+
+```bash
+gh attestation verify open-file-<version>-offline.zip --repo Real-Fruit-Snacks/open-file
+```
+
 ## Tested On
 
 - Any evergreen browser with WebAssembly and Web Workers: Chrome and Edge 111+, Firefox 121+, Safari 16.4+ (iOS 16.4+).
