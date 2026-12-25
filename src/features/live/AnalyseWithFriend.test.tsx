@@ -3,6 +3,8 @@ import { createMemoryRouter, RouterProvider } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { GameTree } from '@/chess/tree';
 import { type FakeLiveRelay, installFakeLiveRelay } from '@/test/fakeLiveHub';
+// Loaded on demand by the button; here at once, so no test waits while it is compiled.
+import './analysisRoom';
 import { AnalyseWithFriend } from './AnalyseWithFriend';
 import { useLivePrefs } from './prefs';
 import { membershipOf } from './rooms';
