@@ -11,6 +11,7 @@ All notable changes to this project are documented here. The format follows
 - The home page responds sooner on a phone: it reads only the opening repertoires you have studied.
 - The offline copy's launchers are built with Go 1.26, which still gets security fixes. On a Mac they need macOS 12 or newer.
 - The offline copy and the dev kit carry a signed record of the commit that built them. The usage guide explains how to check a download.
+- The site and the offline copy include the full licence of every library in the app, and the notices of the components inside ONNX Runtime.
 
 ### Fixed
 

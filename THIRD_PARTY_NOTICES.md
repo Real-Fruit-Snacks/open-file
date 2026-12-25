@@ -66,8 +66,12 @@ every page. The AGPL-3.0 text ships with the site as `licence-agpl.txt`.
 
 ONNX Runtime Web is MIT-licensed (© Microsoft Corporation; the build keeps its notice in the
 human-like opponent's worker script). Its WebAssembly build contains the open-source components
-listed in ONNX Runtime's `ThirdPartyNotices.txt` (distributed with
-[ONNX Runtime](https://onnxruntime.ai/) v1.30.0).
+listed in the `ThirdPartyNotices.txt` of [ONNX Runtime](https://onnxruntime.ai/) v1.30.0, which ships
+with the site as `licence-onnxruntime.txt`.
+
+The npm packages in the app's JavaScript — chess.js, chessops, Chessground, React, React Router,
+Zustand, Workbox and the smaller ones they bring (scheduler, idb, @badrap/result) — ship with their
+licences in `licence-packages.txt`, which the build writes from what it bundled.
 
 The rules by which Lichess cleans study and chapter names come from scalalib (MIT); the recovery
 phrase's word list is BIP-39's (MIT, Copyright (c) 2013 Marek Palatinus, Pavol Rusnak, Aaron Voisine
@@ -173,7 +177,8 @@ and standard library (BSD-3-Clause, © The Go Authors); every copy carries that 
 - The built site carries the licences and these notices: `scripts/postbuild.mjs` copies `LICENSE` to
   `licence.txt`, `LICENSES/AGPL-3.0.txt` to `licence-agpl.txt`, `LICENSES/Apache-2.0.txt` to
   `licence-apache.txt`, `LICENSES/OFL-1.1.txt` to `licence-ofl.txt` and this file to `notices.txt` in `dist/`, and the footer of every page links
-  to them. Keep them (and the engine source link above) when redistributing the site.
+  to them. It adds `licence-onnxruntime.txt` and `licence-packages.txt`, which these notices name.
+  Keep them all (and the engine source link above) when redistributing the site.
 - Maia-3 (AGPL-3.0) is credited in the footer of every page, next to a link to its licence and one to
   the app's source code; keep both when redistributing the site.
 - The board pictures (AGPL-3.0-or-later) are credited here and under the board picker in Settings,
