@@ -1461,6 +1461,7 @@ warning gives way to a confirmation.
 - **Visual snapshots.** `e2e/visual.spec.ts` checks six screens in dark and light mode on desktop
   and phone. After a deliberate design change, run `npm run e2e:visual -- --update-snapshots=all`
   on Linux, inspect all 24 images in `e2e/visual.spec.ts-snapshots/` and rerun `npm run e2e:visual`.
+  Commit them once, with the finished change: every version stays in the history, about 2 MB a set.
 - **Dead code.** `npm run lint:dead` (knip, configured in `knip.json`) fails on files nothing imports,
   exports nothing uses and dependencies that are missing from or unused in `package.json`. A
   module that is loaded by path at build time (the lesson index generator) is listed as an entry.
