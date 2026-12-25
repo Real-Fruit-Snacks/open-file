@@ -98,6 +98,29 @@ test.describe('shell', () => {
     await expect(page.getByRole('button', { name: 'Reload now' })).toBeVisible();
   });
 
+  test('a pending update leaves Start reachable on the new game screen', async ({ page }) => {
+    await seed(page);
+    await page.goto('/settings/lab');
+    await page.getByRole('button', { name: 'Update prompt' }).click();
+    // Within the app, so the notice is still up when the game is set up.
+    await page.getByRole('link', { name: 'Play', exact: true }).filter({ visible: true }).click();
+    await page
+      .getByRole('region', { name: 'Play the computer' })
+      .getByRole('link', { name: 'Pass and play' })
+      .click();
+    const setup = page.getByRole('region', { name: 'New game' });
+    const reload = page.getByRole('button', { name: 'Reload now' });
+    await expect(reload).toBeVisible();
+    // Pressed where it is: a locator's click would scroll the page until the button came clear.
+    const start = setup.getByRole('button', { name: 'Start', exact: true });
+    await expect(start).toBeInViewport({ ratio: 1 });
+    const box = await start.boundingBox();
+    if (!box) throw new Error('Start is not on the screen');
+    await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+    await expect(setup).toBeHidden();
+    await expect(reload).toBeVisible();
+  });
+
   test('toasts carry their tone and sit in a permanent live region', async ({ page }) => {
     await seed(page);
     await page.goto('/settings/lab');

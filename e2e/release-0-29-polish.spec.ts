@@ -187,6 +187,10 @@ test.describe('the new game screen', () => {
     if (isMobile) {
       // A phone shows the form alone; the board comes with the game.
       await expect(preview).toBeHidden();
+      // Start's bar rests on the bottom bar, with none of the form showing between them.
+      const bar = await page.locator('.setup__actions').boundingBox();
+      const nav = await page.locator('.shell__bottomnav').boundingBox();
+      expect(Math.abs((bar?.y ?? 0) + (bar?.height ?? 0) - (nav?.y ?? 0))).toBeLessThanOrEqual(1);
     } else {
       await expect(preview).toBeVisible();
       // The preview follows the choices: the side you play at the bottom.
