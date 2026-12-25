@@ -735,6 +735,14 @@ export function ConfirmDialog({
   onConfirm: () => void;
   onClose: () => void;
 }) {
+  const cancelRef = useRef<HTMLButtonElement>(null);
+
+  // A question about destroying something starts on its way out. Not `autoFocus`: React focuses
+  // that when the closed dialog mounts, and WebKit then takes the focus from the page.
+  useEffect(() => {
+    if (open && danger) cancelRef.current?.focus();
+  }, [open, danger]);
+
   return (
     <Dialog
       open={open}
@@ -743,12 +751,7 @@ export function ConfirmDialog({
       danger={danger}
       actions={(close) => (
         <>
-          <Button
-            variant="secondary"
-            autoFocus={danger}
-            onClick={close}
-            data-testid="confirm-cancel"
-          >
+          <Button ref={cancelRef} variant="secondary" onClick={close} data-testid="confirm-cancel">
             {cancelLabel}
           </Button>
           <Button

@@ -11,6 +11,10 @@ All notable changes to this project are documented here. The format follows
 - The home page responds sooner on a phone: it reads only the opening repertoires you have studied.
 - The offline copy's launchers are built with Go 1.26, which still gets security fixes. On a Mac they need macOS 12 or newer.
 
+### Fixed
+
+- Keep the keyboard focus where you left it in Safari. Opening a settings tab, or another page that can ask you to confirm something, could move it to a hidden button.
+
 ## [0.33.2] - 2026-12-20
 
 ### Fixed
