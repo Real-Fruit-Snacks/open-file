@@ -10,6 +10,8 @@ import { describe, expect, it } from 'vitest';
  * component uses is defined in a stylesheet loaded with it: its own, one of
  * a module it imports, or one loaded by the app shell.
  */
+// Vitest keeps compiled modules between runs, except one whose text has `import.meta.glob(` in it,
+// without a type: this comment is what keeps files added since the last run from going unseen.
 const sources = import.meta.glob<string>('/src/**/*.{ts,tsx,css}', {
   query: '?raw',
   import: 'default',
