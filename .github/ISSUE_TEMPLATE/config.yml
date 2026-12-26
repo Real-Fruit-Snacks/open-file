@@ -3,3 +3,6 @@ contact_links:
   - name: Question or discussion
     url: https://github.com/Real-Fruit-Snacks/open-file/discussions
     about: Ask questions, share ideas or show what you built.
+  - name: Security concern
+    url: https://github.com/Real-Fruit-Snacks/open-file/security/policy
+    about: Find a private reporting channel before sharing details.
