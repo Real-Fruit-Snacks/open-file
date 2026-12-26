@@ -13,11 +13,20 @@ players through the relay, receives pushed notices, and ships a service worker.
 
 ## Reporting a vulnerability
 
-Please **do not** open a public issue for security problems. Report them privately through GitHub's
-private vulnerability reporting:
-<https://github.com/Real-Fruit-Snacks/open-file/security/advisories/new> (the repository's
-**Security** tab → **Report a vulnerability**). Include steps to reproduce and the browser and
-operating system you used. You will get an acknowledgement within a few days.
+Keep sensitive details private. Leave identifying information, logs and attachments out of public
+issues and pull requests.
+
+Open the affected repository’s **Security** tab and choose
+[**Report a vulnerability**](https://github.com/Real-Fruit-Snacks/open-file/security/advisories/new)
+if it’s available. Otherwise,
+[request a private contact](https://github.com/Real-Fruit-Snacks/.github/issues/new?template=contact.yml).
+That request is public, so leave out the details.
+
+Once you have a private channel, include steps to reproduce and the browser and operating system you
+used.
+
+Expect an acknowledgement within seven days. Once the issue is confirmed, the maintainer will explain
+the planned fix or mitigation.
 
 ## Scope
 
