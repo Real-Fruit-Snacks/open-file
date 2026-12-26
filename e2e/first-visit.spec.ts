@@ -49,6 +49,9 @@ test('the home page stays put when its fonts arrive', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
   const before = await places(page);
   expect(await arrived(page)).toEqual([]);
+  // The brand kit's buttons have a font list of their own.
+  for (const button of await page.locator('.hero__text .btn').all())
+    await expect(button).toHaveCSS('font-family', /Stand-in/);
 
   held = false;
   for (const letGo of waiting) letGo();
