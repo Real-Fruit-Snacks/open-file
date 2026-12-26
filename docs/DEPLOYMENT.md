@@ -60,7 +60,7 @@ the new version at the visitor's next in-app navigation.
 ### Releases
 
 Bump `version` in `package.json` and `package-lock.json`. Add a matching `CHANGELOG.md`
-section and run `node scripts/release-notes.mjs --check v0.33.2` with the new tag to review the notes.
+section and run `node scripts/release-notes.mjs --check v0.33.3` with the new tag to review the notes.
 
 To publish under your own GitHub account, wait for **CI** on main and run **Dev kit** on
 that same commit. Download the `offline-copy` and `windows-dev-kit` artifacts. Each contains
