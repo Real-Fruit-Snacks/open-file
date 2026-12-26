@@ -6,8 +6,9 @@
 :root {
   color-scheme: dark;
 
-  --font-display: 'Big Shoulders Stencil', 'Arial Narrow', sans-serif;
-  --font-sans: 'Albert Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'Big Shoulders Stencil', 'Big Shoulders Stand-in', 'Arial Narrow', sans-serif;
+  --font-sans:
+    'Albert Sans', 'Albert Stand-in', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --font-mono: 'Azeret Mono', ui-monospace, 'Cascadia Code', Consolas, monospace;
 
   /* Cyclorama Steel & Beacon Orange; gradients interpolate in Cartesian oklab where supported. */

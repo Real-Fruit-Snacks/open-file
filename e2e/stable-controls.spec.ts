@@ -103,3 +103,31 @@ test('the Appearance tab keeps its last letter on the line at phone widths', asy
     expect(lines, `${width}px`).toBe(1);
   }
 });
+
+test('the home page stays put when its fonts arrive on a first visit', async ({ page }) => {
+  // The fonts come well after the text, as on a slow line: until then a font of the device stands
+  // in for each (src/styles/fonts.css), as wide as the one to come.
+  await page.route('**/*.woff2', async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 1_000));
+    await route.continue();
+  });
+  await page.addInitScript(() => {
+    const seen = { shift: 0 };
+    Object.assign(window, { seen });
+    new PerformanceObserver((list) => {
+      for (const entry of list.getEntries())
+        seen.shift += (entry as unknown as { value: number }).value;
+    }).observe({ type: 'layout-shift', buffered: true });
+  });
+  await page.goto('/');
+  const title = page.getByRole('heading', { level: 1 });
+  await expect(title).toBeVisible();
+  const before = await title.boundingBox();
+  await page.waitForFunction(() => document.fonts.check("800 40px 'Big Shoulders Stencil'"));
+  await page.waitForLoadState('networkidle');
+  expect((await title.boundingBox())?.height).toBe(before?.height);
+  const shift = await page.evaluate(
+    () => (window as unknown as { seen: { shift: number } }).seen.shift,
+  );
+  expect(shift).toBeLessThan(0.02);
+});
