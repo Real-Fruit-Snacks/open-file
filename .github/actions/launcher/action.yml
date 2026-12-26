@@ -1,0 +1,25 @@
+name: Check the launcher
+description: Go at the launcher's version, then its format check, go vet and tests on this system.
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7
+      with:
+        go-version-file: launcher/go.mod
+        # The newest patch release of that Go: they carry its security fixes.
+        check-latest: true
+        # The launcher has no dependencies to cache.
+        cache: false
+
+    - name: Format, vet and test
+      working-directory: launcher
+      shell: bash
+      run: |
+        unformatted=$(gofmt -l .)
+        if [ -n "$unformatted" ]; then
+          echo "Not formatted (run gofmt -w launcher): $unformatted"
+          exit 1
+        fi
+        go vet ./...
+        go test ./...
