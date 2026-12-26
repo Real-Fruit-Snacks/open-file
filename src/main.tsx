@@ -33,7 +33,8 @@ for (const font of [
   '400 1em "Albert Stand-in"',
   '700 1em "Albert Stand-in"',
 ]) {
-  void document.fonts.load(font);
+  // A device without any of them has none to load, and says so by a rejection.
+  document.fonts.load(font).catch(() => undefined);
 }
 // Start loading the first-visit illustration alongside the lazy Home route.
 if (location.pathname === import.meta.env.BASE_URL && !isReturningLearner(useProgress.getState())) {

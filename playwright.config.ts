@@ -27,6 +27,7 @@ const CROSS_BROWSER_SPECS = [
   /threads\.spec\.ts/,
   /features\.spec\.ts/,
   /accessibility\.spec\.ts/,
+  /first-visit\.spec\.ts/,
   /release-0-8\.spec\.ts/,
   /release-0-9\.spec\.ts/,
   /release-0-10\.spec\.ts/,
