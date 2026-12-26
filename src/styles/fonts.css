@@ -100,7 +100,7 @@
   src:
     local('Arial'), local('ArialMT'), local('Helvetica'), local('Roboto'), local('Roboto-Regular'),
     local('Liberation Sans');
-  /* Set by the line breaks of the home page's first paragraph on phones 320 to 430 px wide. */
+  /* Set by the line breaks of the home page's first paragraph on common phones, 320 to 430 px wide. */
   size-adjust: 102.8%;
   ascent-override: 92.4%;
   descent-override: 24.3%;
