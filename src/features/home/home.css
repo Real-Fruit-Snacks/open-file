@@ -75,7 +75,8 @@
   font-size: 1.0625rem;
   color: var(--text);
   line-height: 1.55;
-  max-width: 39ch;
+  /* 39 characters. In `ch` it would change when the font arrives, and the lines with it. */
+  max-width: 24.53em;
   margin-bottom: 22px;
 }
 .hero__text .row {
@@ -183,7 +184,7 @@
 }
 @media (min-width: 760px) and (max-width: 1099px) {
   .hero__lead {
-    max-width: 34ch;
+    max-width: 21.39em;
   }
 }
 @media (min-width: 1100px) {
