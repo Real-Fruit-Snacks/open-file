@@ -85,7 +85,7 @@
   font-weight: 700 900;
   src:
     local('Arial Bold'), local('Arial-BoldMT'), local('Helvetica-Bold'), local('Roboto Bold'),
-    local('Roboto-Bold'), local('Roboto'), local('Liberation Sans Bold'), local('Arial');
+    local('Roboto-Bold'), local('Liberation Sans Bold'), local('Roboto'), local('Arial');
   size-adjust: 71%;
   ascent-override: 138.8%;
   descent-override: 30.2%;
@@ -113,7 +113,7 @@
   font-weight: 600 700;
   src:
     local('Arial Bold'), local('Arial-BoldMT'), local('Helvetica-Bold'), local('Roboto Bold'),
-    local('Roboto-Bold'), local('Roboto'), local('Liberation Sans Bold'), local('Arial');
+    local('Roboto-Bold'), local('Liberation Sans Bold'), local('Roboto'), local('Arial');
   size-adjust: 97%;
   ascent-override: 97.9%;
   descent-override: 25.8%;
