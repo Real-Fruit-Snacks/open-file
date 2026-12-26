@@ -9,6 +9,13 @@ case $(uname -m) in
     exit 1
     ;;
 esac
+macos=$(sw_vers -productVersion 2>/dev/null)
+case ${macos%%.*} in
+  10 | 11)
+    echo "[x] Open File needs macOS 12 or newer. This Mac has $macos. See README.txt for the browser app." >&2
+    exit 1
+    ;;
+esac
 if [ ! -f "$launcher" ]; then
   echo "[x] Missing $(basename "$launcher"). Extract the entire ZIP and try again." >&2
   exit 1

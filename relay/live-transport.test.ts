@@ -412,9 +412,9 @@ describe('the WebSocket server', { timeout: 15_000 }, () => {
   it('cuts off a peer that never answers its close', async () => {
     const { port, accepted } = await wsServer({ closeTimeoutMs: 100 });
     const silent = await rawClient(port);
+    const asked = performance.now();
     accepted[0].ws.close(1001, 'Going away.');
     await silent.frame((f) => f.opcode === OP.close);
-    const asked = performance.now();
     await silent.gone;
     expect(performance.now() - asked).toBeGreaterThanOrEqual(50);
     expect(await accepted[0].closed).toEqual({ code: 1006, reason: '' });

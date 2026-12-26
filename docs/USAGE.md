@@ -57,7 +57,7 @@ Take back the move, then try a double check with the knight.
 ## Offline Copy & PWA Install
 
 - **Install as an app:** Open [real-fruit-snacks.github.io/open-file](https://real-fruit-snacks.github.io/open-file/), use your browser's install button (Chrome/Edge), _Share -> Add to Home Screen_ (iOS/iPadOS), or _Menu -> Install app_ (Android). Use _Download every puzzle_ in Settings to cache all 48,000 puzzles offline.
-- **Standalone offline zip:** Every [release](https://github.com/Real-Fruit-Snacks/open-file/releases/latest) includes `open-file-<version>-offline.zip` (about 190 MB). Unzip it and double-click **Start Open File** (`.exe` on Windows, `.command` on macOS, `start-open-file.sh` on Linux) to run at `http://localhost:8064/` with no internet connection.
+- **Standalone offline zip:** Every [release](https://github.com/Real-Fruit-Snacks/open-file/releases/latest) includes `open-file-<version>-offline.zip` (about 190 MB). Unzip it and double-click **Start Open File** (`.exe` on Windows, `.command` on macOS 12 or newer, `start-open-file.sh` on Linux) to run at `http://localhost:8064/` with no internet connection.
 - **Offline Windows dev kit:** Each release also includes `open-file-<version>-dev-windows-x64.zip` (about 420 MB) with packages, engine, model, and browser for offline development ([Developing offline](../CONTRIBUTING.md#developing-offline)).
 
 ### Checking a Download
