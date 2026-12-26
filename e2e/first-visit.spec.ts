@@ -4,7 +4,8 @@ import { expect, type Page, test } from '@playwright/test';
 // each, drawn as wide and as tall as the one to come (src/styles/fonts.css).
 
 // The fonts are held back until the test lets them go; a service worker would fetch them past it.
-test.use({ serviceWorkers: 'block' });
+// On a narrow phone a text a little too wide breaks into another line.
+test.use({ serviceWorkers: 'block', viewport: { width: 320, height: 760 } });
 
 const FONTS = ['Albert Sans', 'Big Shoulders Stencil'];
 
