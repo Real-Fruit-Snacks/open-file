@@ -14,6 +14,11 @@ const SCREENS = [
 ];
 
 const FONTS = ['Albert Sans', 'Big Shoulders Stencil'];
+// Texts of the first view, each with its own font and the one that stands in for it.
+const TEXTS = [
+  { text: '.hero__title', own: 'Big Shoulders Stencil', standIn: 'Big Shoulders Stand-in' },
+  { text: '.hero__lead', own: 'Albert Sans', standIn: 'Albert Stand-in' },
+] as const;
 const STAND_INS = [
   'Albert Stand-in 400 599',
   'Albert Stand-in 600 700',
@@ -47,14 +52,32 @@ async function places(page: Page) {
   });
 }
 
-/** How wide the first paragraph is on a single line. */
-async function lineWidth(page: Page) {
-  return page.locator('.hero__lead').evaluate((lead) => {
-    lead.style.cssText = 'max-width: none; width: max-content; white-space: nowrap';
-    const { width } = lead.getBoundingClientRect();
-    lead.style.cssText = '';
+/** How wide a text is on a single line, as it is drawn or in `font`. */
+async function lineWidth(page: Page, text: string, font = '') {
+  return page.locator(text).evaluate((element, family) => {
+    const { style } = element;
+    const { cssText } = style;
+    // In large letters: Chromium on Linux may round the width of each one to a whole pixel.
+    style.cssText = 'max-width: none; width: max-content; white-space: nowrap; font-size: 200px';
+    style.fontFamily = family;
+    const { width } = element.getBoundingClientRect();
+    style.cssText = cssText;
     return width;
-  });
+  }, font);
+}
+
+/**
+ * Waits until the texts are drawn with one of their fonts. Right after its start, Firefox lists the
+ * device's fonts anew and lets go of a stand-in until something asks for it, as this does.
+ */
+async function drawnIn(page: Page, font: 'own' | 'standIn') {
+  for (const each of TEXTS)
+    await expect
+      .poll(async () => {
+        const wanted = await lineWidth(page, each.text, `'${each[font]}'`);
+        return (await lineWidth(page, each.text)) - wanted;
+      })
+      .toBe(0);
 }
 
 for (const viewport of SCREENS) {
@@ -87,16 +110,18 @@ for (const viewport of SCREENS) {
       await expect(button).toHaveCSS('font-family', /Stand-in/);
     // Every stand-in is there, and none of the app's own fonts.
     await expect.poll(() => ready(page)).toEqual(STAND_INS);
+    await drawnIn(page, 'standIn');
     const before = await places(page);
-    const widthBefore = await lineWidth(page);
+    const widthBefore = await lineWidth(page, '.hero__lead');
     expect(await arrived(page)).toEqual([]);
 
     held = false;
     for (const letGo of waiting) letGo();
     await expect.poll(() => arrived(page)).toEqual(FONTS);
+    await drawnIn(page, 'own');
     expect(await places(page)).toEqual(before);
     // The lines above leave some room, so the width is compared too.
-    expect(Math.abs((await lineWidth(page)) / widthBefore - 1)).toBeLessThan(0.02);
+    expect(Math.abs((await lineWidth(page, '.hero__lead')) / widthBefore - 1)).toBeLessThan(0.02);
     const shift = await page.evaluate(
       () => (window as unknown as { seen: { shift: number } }).seen.shift,
     );
