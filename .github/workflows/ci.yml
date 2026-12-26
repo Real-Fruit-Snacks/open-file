@@ -206,9 +206,13 @@ jobs:
           path: blob-report/
           merge-multiple: true
 
-      # Exits with 1 when a test failed, after writing the report.
       - name: Merge into one HTML report
         run: npx playwright merge-reports --reporter html blob-report/
+
+      # Merging succeeds whatever the tests did. This check stands for all of them.
+      - name: Fail when a test failed
+        if: needs.e2e.result != 'success'
+        run: exit 1
 
       # Only when something failed: a report with traces runs to hundreds of MB, and the account's
       # artifact storage (500 MB, shared by every repository) filled up with green ones.
