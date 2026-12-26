@@ -58,8 +58,8 @@ async function lineWidth(page: Page, text: string, font = '') {
     const { style } = element;
     const { cssText } = style;
     // In large letters: Chromium on Linux may round the width of each one to a whole pixel.
-    style.cssText = 'max-width: none; width: max-content; white-space: nowrap; font-size: 200px';
-    style.fontFamily = family;
+    style.cssText += '; max-width: none; width: max-content; white-space: nowrap; font-size: 200px';
+    if (family) style.setProperty('font-family', family, 'important');
     const { width } = element.getBoundingClientRect();
     style.cssText = cssText;
     return width;
@@ -67,17 +67,23 @@ async function lineWidth(page: Page, text: string, font = '') {
 }
 
 /**
- * Waits until the texts are drawn with one of their fonts. Right after its start, Firefox lists the
- * device's fonts anew and lets go of a stand-in until something asks for it, as this does.
+ * Where the texts are and how wide the paragraph is, once all are drawn in their own fonts or in the
+ * stand-ins. In its first seconds Firefox lists the device's fonts anew and lets go of a stand-in
+ * until something asks for it by name. That comes last here, so a text that lost its font on the
+ * way does not match, and the next try starts with it back.
  */
-async function drawnIn(page: Page, font: 'own' | 'standIn') {
-  for (const each of TEXTS)
-    await expect
-      .poll(async () => {
-        const wanted = await lineWidth(page, each.text, `'${each[font]}'`);
-        return (await lineWidth(page, each.text)) - wanted;
-      })
-      .toBe(0);
+async function firstView(page: Page, font: 'own' | 'standIn') {
+  const view = { places: [] as string[], leadWidth: 0 };
+  await expect(async () => {
+    view.places = await places(page);
+    const drawn: number[] = [];
+    for (const { text } of TEXTS) drawn.push(await lineWidth(page, text));
+    const wanted: number[] = [];
+    for (const each of TEXTS) wanted.push(await lineWidth(page, each.text, `'${each[font]}'`));
+    expect(drawn).toEqual(wanted);
+    [, view.leadWidth] = drawn;
+  }).toPass({ timeout: 20_000 });
+  return view;
 }
 
 for (const viewport of SCREENS) {
@@ -110,18 +116,16 @@ for (const viewport of SCREENS) {
       await expect(button).toHaveCSS('font-family', /Stand-in/);
     // Every stand-in is there, and none of the app's own fonts.
     await expect.poll(() => ready(page)).toEqual(STAND_INS);
-    await drawnIn(page, 'standIn');
-    const before = await places(page);
-    const widthBefore = await lineWidth(page, '.hero__lead');
+    const before = await firstView(page, 'standIn');
     expect(await arrived(page)).toEqual([]);
 
     held = false;
     for (const letGo of waiting) letGo();
     await expect.poll(() => arrived(page)).toEqual(FONTS);
-    await drawnIn(page, 'own');
-    expect(await places(page)).toEqual(before);
+    const after = await firstView(page, 'own');
+    expect(after.places).toEqual(before.places);
     // The lines above leave some room, so the width is compared too.
-    expect(Math.abs((await lineWidth(page, '.hero__lead')) / widthBefore - 1)).toBeLessThan(0.02);
+    expect(Math.abs(after.leadWidth / before.leadWidth - 1)).toBeLessThan(0.02);
     const shift = await page.evaluate(
       () => (window as unknown as { seen: { shift: number } }).seen.shift,
     );
