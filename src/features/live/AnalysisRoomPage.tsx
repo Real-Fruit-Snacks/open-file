@@ -232,7 +232,7 @@ function RoomScreen({
   });
   const canMove = member && open && !pending && !drawing;
   const shapes = pending ? NO_SHAPES : (state.shapes.get(view.viewed) ?? NO_SHAPES);
-  const choosing = promotion !== null && promotion.at === view.viewed && canMove;
+  const choosing = promotion?.at === view.viewed && canMove;
   const shared = state.nodes.get(state.at) ?? tree.root;
   const isMain = useMemo(() => tree.isMainLine(node), [tree, node, state.version]); // eslint-disable-line react-hooks/exhaustive-deps
   const siblings = node.parent?.children ?? [];

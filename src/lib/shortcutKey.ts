@@ -50,6 +50,6 @@ export function characterShortcutsOn(): boolean {
 /** `shortcutKey` that also honours the single-key shortcuts setting. */
 export function pageShortcutKey(event: KeyboardEvent): string | null {
   const key = shortcutKey(event);
-  if (key !== null && key.length === 1 && key !== ' ' && !characterShortcutsOn()) return null;
+  if (key?.length === 1 && key !== ' ' && !characterShortcutsOn()) return null;
   return key;
 }
