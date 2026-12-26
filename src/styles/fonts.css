@@ -100,10 +100,11 @@
   src:
     local('Arial'), local('ArialMT'), local('Helvetica'), local('Roboto'), local('Roboto-Regular'),
     local('Liberation Sans');
-  /* Set by the line breaks of the home page's first paragraph on common phones, 320 to 430 px wide. */
-  size-adjust: 102.8%;
-  ascent-override: 92.4%;
-  descent-override: 24.3%;
+  /* The middle of what keeps the lines of the home page's first paragraph on phones 344 px wide and wider:
+     393 px needs 100.9 % or more, 411 px no more than 102.7 %. */
+  size-adjust: 101.8%;
+  ascent-override: 93.3%;
+  descent-override: 24.6%;
   line-gap-override: 0%;
   unicode-range: U+0000-00FF, U+2013-2014, U+2018-2019, U+201C-201D, U+2026;
 }
