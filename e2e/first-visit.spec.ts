@@ -8,13 +8,26 @@ import { expect, type Page, test } from '@playwright/test';
 test.use({ serviceWorkers: 'block', viewport: { width: 320, height: 760 } });
 
 const FONTS = ['Albert Sans', 'Big Shoulders Stencil'];
+const STAND_INS = [
+  'Albert Stand-in 400 599',
+  'Albert Stand-in 600 700',
+  'Big Shoulders Stand-in 700 900',
+];
+
+/** The fonts that are ready to draw with, each with its weights. */
+async function ready(page: Page) {
+  const fonts = await page.evaluate(() =>
+    [...document.fonts]
+      .filter((font) => font.status === 'loaded')
+      .map((font) => `${font.family.replaceAll('"', '')} ${font.weight}`),
+  );
+  return fonts.sort();
+}
 
 /** The app's own fonts that have arrived, by name. */
 async function arrived(page: Page) {
-  const names = await page.evaluate(() =>
-    [...document.fonts].filter((f) => f.status === 'loaded').map((f) => f.family),
-  );
-  return FONTS.filter((name) => names.some((family) => family.replaceAll('"', '') === name));
+  const fonts = await ready(page);
+  return FONTS.filter((name) => fonts.some((font) => font.startsWith(`${name} `)));
 }
 
 /** Where the first view's text and buttons are, in whole pixels. */
@@ -52,6 +65,8 @@ test('the home page stays put when its fonts arrive', async ({ page }) => {
   await expect(buttons).toHaveCount(2);
   for (const button of await buttons.all())
     await expect(button).toHaveCSS('font-family', /Stand-in/);
+  // Every stand-in is there, and none of the app's own fonts.
+  await expect.poll(() => ready(page)).toEqual(STAND_INS);
   const before = await places(page);
   expect(await arrived(page)).toEqual([]);
 
