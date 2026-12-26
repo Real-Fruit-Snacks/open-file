@@ -264,8 +264,14 @@ jobs:
     name: Offline copy
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    needs: [build, launcher]
+    needs: [changes, build, launcher]
+    # Not skipped after a failed build or launcher, for the reason given at the report above.
+    if: ${{ !cancelled() && needs.changes.outputs.code != 'false' }}
     steps:
+      - name: Stop when the build or the launcher failed
+        if: needs.build.result != 'success' || needs.launcher.result != 'success'
+        run: exit 1
+
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       - uses: ./.github/actions/setup
