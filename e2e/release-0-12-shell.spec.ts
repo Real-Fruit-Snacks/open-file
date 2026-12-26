@@ -23,16 +23,19 @@ async function seed(page: Page, settings: Record<string, unknown> = {}) {
 }
 
 /** Goes to a game within the app, so the notice for a new version is still up when it is set up. */
-async function openWithUpdatePrompt(page: Page, game: 'Pass and play' | 'Army Draft') {
+async function openWithUpdatePrompt(page: Page, game: 'Pass and play' | 'Army Draft' | 'Simul') {
   await page.goto('/settings/lab');
   await page.getByRole('button', { name: 'Update prompt' }).click();
-  if (game === 'Army Draft') {
+  if (game !== 'Pass and play') {
     await page.getByRole('button', { name: 'More' }).click();
     await page
       .getByRole('region', { name: 'More sections' })
       .getByRole('link', { name: 'Arcade' })
       .click();
-    await page.getByRole('main').getByRole('link', { name: 'Play Army Draft' }).click();
+    await page
+      .getByRole('main')
+      .getByRole('link', { name: `Play ${game}` })
+      .click();
   } else {
     await page.getByRole('link', { name: 'Play', exact: true }).filter({ visible: true }).click();
     await page
@@ -140,6 +143,19 @@ test.describe('shell', () => {
     await seed(page);
     await openWithUpdatePrompt(page, 'Army Draft');
     const start = page.getByTestId('army-start');
+    await expect(start).toBeEnabled();
+    await pressInPlace(page, start);
+    await expect(start).toBeHidden();
+    await expect(page.getByRole('button', { name: 'Reload now' })).toBeVisible();
+  });
+
+  test('a pending update leaves Start reachable in a narrow window with the setup on the left', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 920, height: 700 });
+    await seed(page);
+    await openWithUpdatePrompt(page, 'Simul');
+    const start = page.getByTestId('simul-start');
     await expect(start).toBeEnabled();
     await pressInPlace(page, start);
     await expect(start).toBeHidden();

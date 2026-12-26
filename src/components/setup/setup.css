@@ -158,10 +158,13 @@
 }
 
 /* A notice must not cover the bar's buttons: an update's stays until it is dismissed, and one that
-   comes up during a press swallows it. On phones it sits above the pinned bar; on wide screens,
-   over the preview, which is only a picture. (An open dialog holds the notices itself.) */
-.shell:has(.setup__actions) > .toasts {
-  bottom: calc(var(--bottom-nav-height) + 5rem);
+   comes up during a press swallows it. On phones it sits above the pinned bar; on wide screens
+   with the preview on the left, over that, which is only a picture. The simul's setup is itself
+   on the left, clear of a notice's usual corner. (An open dialog holds the notices itself.) */
+@media (max-width: 899px) {
+  .shell:has(.setup__actions) > .toasts {
+    bottom: calc(var(--bottom-nav-height) + 5rem);
+  }
 }
 
 /* The narrowest phones put the way back to a running game on a row of its own, above Start. */
@@ -172,7 +175,7 @@
 }
 
 @media (min-width: 900px) {
-  .shell:has(.setup__actions) > .toasts {
+  .shell:has(.trainer .setup__actions) > .toasts {
     right: auto;
     left: max(var(--space-5), env(safe-area-inset-left, 0px));
     bottom: calc(var(--space-5) + env(safe-area-inset-bottom, 0px));
