@@ -62,6 +62,8 @@ test.describe('coach and commentary', () => {
     await page.getByRole('button', { name: 'Start', exact: true }).click();
     const board = await expectBoard(page);
     await expect(page.getByText(/Coach on/)).toBeVisible();
+    // The coach judges moves once the engine has loaded, as hints do.
+    await expect(page.getByRole('button', { name: 'Hint', exact: true })).toBeEnabled();
     await playMove(board, 'd1', 'd8', 'white');
     const alert = page.getByTestId('coach-alert');
     await expect(alert).toBeVisible({ timeout: 30_000 });
