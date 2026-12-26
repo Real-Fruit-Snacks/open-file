@@ -61,7 +61,8 @@ test.describe('Glicko-2 puzzle rating', () => {
     await expectBoard(page);
     await expect(page.getByTestId('rating-label')).toContainText('± 250');
     await expect(page.getByTestId('calibration')).toHaveCount(0);
-    await expect(page.getByText('Your move.')).toBeVisible();
+    // A puzzle that starts in check says so here instead of ending the sentence.
+    await expect(page.locator('.puzzle-status')).toContainText('Your move');
     await page.keyboard.press('h');
     await page.keyboard.press('h');
     await page.getByRole('button', { name: /Solution/ }).click();
