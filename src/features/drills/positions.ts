@@ -118,7 +118,7 @@ export function canStillMate(fen: Fen, color: 'white' | 'black'): boolean {
   const own = chess
     .board()
     .flat()
-    .filter((p) => p !== null && p.color === (color === 'white' ? 'w' : 'b') && p.type !== 'k');
+    .filter((p) => p?.color === (color === 'white' ? 'w' : 'b') && p.type !== 'k');
   const has = (type: string) => own.some((p) => p?.type === type);
   if (has('q') || has('r') || has('p')) return true;
   const bishops = own.filter((p) => p?.type === 'b');
