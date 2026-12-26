@@ -316,8 +316,8 @@ jobs:
   # service that is down does not hold up a deploy.
   attest:
     name: Attest the offline copy
-    # Only a commit whose tests all passed. The copy holds the Mac launcher too, which only
-    # launcher-macos tests on a Mac.
+    # Only a commit whose tests of the app all passed; pictures and speed are judged apart. The copy
+    # holds the Mac launcher too, which only launcher-macos tests on a Mac.
     needs: [quality, e2e, offline, launcher-macos]
     if: github.ref == 'refs/heads/main' && github.event_name == 'push'
     runs-on: ubuntu-latest
