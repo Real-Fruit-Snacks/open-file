@@ -100,8 +100,8 @@
   src:
     local('Arial'), local('ArialMT'), local('Helvetica'), local('Roboto'), local('Roboto-Regular'),
     local('Liberation Sans');
-  /* The middle of what keeps the lines of the home page's first paragraph on phones 344 px wide and wider:
-     393 px needs 100.9 % or more, 411 px no more than 102.7 %. */
+  /* The middle of what keeps the number of lines of the home page's first paragraph on phones 344 px
+     wide and wider: 393 px needs 100.9 % or more, 411 px no more than 102.7 %. */
   size-adjust: 101.8%;
   ascent-override: 93.3%;
   descent-override: 24.6%;
