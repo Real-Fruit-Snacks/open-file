@@ -4,6 +4,12 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Fixed
+
+- Keep the home page still on a first visit. Its text used to move once the fonts arrived.
+
 ## [0.33.3] - 2026-12-25
 
 ### Changed

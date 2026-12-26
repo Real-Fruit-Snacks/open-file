@@ -26,6 +26,15 @@ warmUpAudioLater(() => useSettings.getState().sounds);
 watchInputModality();
 // Avoid a flash of the wrong theme.
 applyColorScheme(useSettings.getState().colorScheme);
+// The device's fonts that stand in for the app's until those arrive (fonts.css). Firefox starts no
+// second font for a text while the first is on its way, so it has to have them before.
+for (const font of [
+  '800 1em "Big Shoulders Stand-in"',
+  '400 1em "Albert Stand-in"',
+  '700 1em "Albert Stand-in"',
+]) {
+  void document.fonts.load(font);
+}
 // Start loading the first-visit illustration alongside the lazy Home route.
 if (location.pathname === import.meta.env.BASE_URL && !isReturningLearner(useProgress.getState())) {
   const light =
