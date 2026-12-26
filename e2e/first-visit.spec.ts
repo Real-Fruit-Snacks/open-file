@@ -46,12 +46,14 @@ test('the home page stays put when its fonts arrive', async ({ page }) => {
     }).observe({ type: 'layout-shift', buffered: true });
   });
   await page.goto('/', { waitUntil: 'domcontentloaded' });
-  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  await expect(page.locator('.hero__text').getByRole('heading', { level: 1 })).toBeVisible();
+  // The brand kit's buttons have a font list of their own.
+  const buttons = page.locator('.hero__text .btn');
+  await expect(buttons).toHaveCount(2);
+  for (const button of await buttons.all())
+    await expect(button).toHaveCSS('font-family', /Stand-in/);
   const before = await places(page);
   expect(await arrived(page)).toEqual([]);
-  // The brand kit's buttons have a font list of their own.
-  for (const button of await page.locator('.hero__text .btn').all())
-    await expect(button).toHaveCSS('font-family', /Stand-in/);
 
   held = false;
   for (const letGo of waiting) letGo();
@@ -66,15 +68,20 @@ test('the home page stays put when its fonts arrive', async ({ page }) => {
 test('a device without a font to stand in reports no error', async ({ page }) => {
   await page.addInitScript(() => {
     const load = document.fonts.load.bind(document.fonts);
-    document.fonts.load = (font, text) =>
-      font.includes('Stand-in')
-        ? Promise.reject(new DOMException('A network error occurred.', 'NetworkError'))
-        : load(font, text);
+    const refused: string[] = [];
+    Object.assign(window, { refused });
+    document.fonts.load = (font, text) => {
+      if (!font.includes('Stand-in')) return load(font, text);
+      refused.push(font);
+      return Promise.reject(new DOMException('A network error occurred.', 'NetworkError'));
+    };
   });
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
   await page.goto('/');
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
   await page.evaluate(() => document.fonts.ready.then(() => undefined));
+  const refused = await page.evaluate(() => (window as unknown as { refused: string[] }).refused);
+  expect(refused).toHaveLength(3);
   expect(errors).toEqual([]);
 });
