@@ -10,7 +10,7 @@
   --font-sans:
     'Albert Sans', 'Albert Stand-in', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --font-mono: 'Azeret Mono', ui-monospace, 'Cascadia Code', Consolas, monospace;
-  /* The brand kit's own buttons, badges and dialogs get the same stand-ins (fonts.css). */
+  /* The brand kit has font lists of its own; they get the same stand-ins (fonts.css). */
   --rfs-font-display: var(--font-display);
   --rfs-font-sans: var(--font-sans);
 
