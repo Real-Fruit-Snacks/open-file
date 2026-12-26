@@ -47,7 +47,8 @@ and traditional endings) are public-domain facts; every annotation is written fo
 
 Stockfish is GPL-3.0 software. The source code corresponding to the shipped binaries is the
 [Stockfish.js v19.0.0 release](https://github.com/nmrugg/stockfish.js/releases/tag/v19.0.0) (built from
-the [Stockfish](https://github.com/official-stockfish/Stockfish) sources it names); the exact files and
+the [Stockfish](https://github.com/official-stockfish/Stockfish) sources it names), of which this project
+keeps [a copy](https://github.com/Real-Fruit-Snacks/stockfish.js/tree/v19.0.0); the exact files and
 their SHA-256 checksums are pinned in `scripts/setup-engine.mjs`. The four builds are the same engine:
 two embed Stockfish's small network ("lite"), two its large one ("full"), each single-threaded and with
 pthreads. A full build reaches a device only when the learner switches the full engine on. The full
