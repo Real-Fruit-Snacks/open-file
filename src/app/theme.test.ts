@@ -60,7 +60,7 @@ describe('colour scheme', () => {
     expect(tags[0]?.getAttribute('content')).toBe(siteConfig.backgroundColor);
   });
 
-  it('always names the piece set on <html>, the classic one included', () => {
+  it('always names the piece set on <html>, the classic one included', async () => {
     const root = document.createElement('html');
     applyPieceSet('merida', root);
     expect(root.dataset.pieces).toBe('merida');
@@ -72,5 +72,7 @@ describe('colour scheme', () => {
     // shows the classic pieces.
     applyPieceSet('staunton' as never, root);
     expect(root.dataset.pieces).toBe('classic');
+    // The sets' stylesheets load behind the call; a file that ends first closes their loader.
+    await vi.dynamicImportSettled();
   });
 });
