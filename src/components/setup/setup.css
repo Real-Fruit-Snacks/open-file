@@ -160,12 +160,19 @@
 /* A notice must not cover the bar's buttons: an update's stays until it is dismissed, and one that
    comes up during a press swallows it. On phones it sits above the pinned bar; on wide screens,
    over the preview, which is only a picture. (An open dialog holds the notices itself.) */
-.shell:has(.trainer--setup) > .toasts {
+.shell:has(.setup__actions) > .toasts {
   bottom: calc(var(--bottom-nav-height) + 5rem);
 }
 
+/* The narrowest phones put the way back to a running game on a row of its own, above Start. */
+@media (max-width: 359px) {
+  .shell:has(.setup__actions > .btn + .btn) > .toasts {
+    bottom: calc(var(--bottom-nav-height) + 8.5rem);
+  }
+}
+
 @media (min-width: 900px) {
-  .shell:has(.trainer--setup) > .toasts {
+  .shell:has(.setup__actions) > .toasts {
     right: auto;
     left: max(var(--space-5), env(safe-area-inset-left, 0px));
     bottom: calc(var(--space-5) + env(safe-area-inset-bottom, 0px));

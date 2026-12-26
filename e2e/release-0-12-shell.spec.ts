@@ -1,4 +1,4 @@
-import { expect, type Page, test } from '@playwright/test';
+import { expect, type Locator, type Page, test } from '@playwright/test';
 import { siteConfig } from '../src/site.config';
 import { completeOnboarding, expectBoard } from './helpers';
 
@@ -20,6 +20,35 @@ async function seed(page: Page, settings: Record<string, unknown> = {}) {
       Object.keys(settings).length ? JSON.stringify({ state: settings, version: 3 }) : '',
     ] as const,
   );
+}
+
+/** Goes to a game within the app, so the notice for a new version is still up when it is set up. */
+async function openWithUpdatePrompt(page: Page, game: 'Pass and play' | 'Army Draft') {
+  await page.goto('/settings/lab');
+  await page.getByRole('button', { name: 'Update prompt' }).click();
+  if (game === 'Army Draft') {
+    await page.getByRole('button', { name: 'More' }).click();
+    await page
+      .getByRole('region', { name: 'More sections' })
+      .getByRole('link', { name: 'Arcade' })
+      .click();
+    await page.getByRole('main').getByRole('link', { name: 'Play Army Draft' }).click();
+  } else {
+    await page.getByRole('link', { name: 'Play', exact: true }).filter({ visible: true }).click();
+    await page
+      .getByRole('region', { name: 'Play the computer' })
+      .getByRole('link', { name: game })
+      .click();
+  }
+  await expect(page.getByRole('button', { name: 'Reload now' })).toBeVisible();
+}
+
+/** Presses a button where it is: a locator's click would scroll the page until it came clear. */
+async function pressInPlace(page: Page, button: Locator) {
+  await expect(button).toBeInViewport({ ratio: 1 });
+  const box = await button.boundingBox();
+  if (!box) throw new Error('The button is not on the screen');
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
 }
 
 test.describe('shell', () => {
@@ -100,25 +129,40 @@ test.describe('shell', () => {
 
   test('a pending update leaves Start reachable on the new game screen', async ({ page }) => {
     await seed(page);
-    await page.goto('/settings/lab');
-    await page.getByRole('button', { name: 'Update prompt' }).click();
-    // Within the app, so the notice is still up when the game is set up.
-    await page.getByRole('link', { name: 'Play', exact: true }).filter({ visible: true }).click();
-    await page
-      .getByRole('region', { name: 'Play the computer' })
-      .getByRole('link', { name: 'Pass and play' })
-      .click();
+    await openWithUpdatePrompt(page, 'Pass and play');
     const setup = page.getByRole('region', { name: 'New game' });
-    const reload = page.getByRole('button', { name: 'Reload now' });
-    await expect(reload).toBeVisible();
-    // Pressed where it is: a locator's click would scroll the page until the button came clear.
-    const start = setup.getByRole('button', { name: 'Start', exact: true });
-    await expect(start).toBeInViewport({ ratio: 1 });
-    const box = await start.boundingBox();
-    if (!box) throw new Error('Start is not on the screen');
-    await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+    await pressInPlace(page, setup.getByRole('button', { name: 'Start', exact: true }));
     await expect(setup).toBeHidden();
-    await expect(reload).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Reload now' })).toBeVisible();
+  });
+
+  test('a pending update leaves Start reachable in Army Draft', async ({ page }) => {
+    await seed(page);
+    await openWithUpdatePrompt(page, 'Army Draft');
+    const start = page.getByTestId('army-start');
+    await expect(start).toBeEnabled();
+    await pressInPlace(page, start);
+    await expect(start).toBeHidden();
+    await expect(page.getByRole('button', { name: 'Reload now' })).toBeVisible();
+  });
+
+  test('a pending update leaves both buttons reachable on the narrowest phones', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 320, height: 568 });
+    await seed(page);
+    await openWithUpdatePrompt(page, 'Pass and play');
+    const setup = page.getByRole('region', { name: 'New game' });
+    const start = setup.getByRole('button', { name: 'Start', exact: true });
+    await pressInPlace(page, start);
+    await expect(setup).toBeHidden();
+    // With a game running, the way back to it sits above Start.
+    await page.getByRole('button', { name: 'New game', exact: true }).click();
+    const back = setup.getByRole('button', { name: 'Back to the game' });
+    await expect(start).toBeInViewport({ ratio: 1 });
+    await pressInPlace(page, back);
+    await expect(setup).toBeHidden();
+    await expect(page.getByRole('button', { name: 'Reload now' })).toBeVisible();
   });
 
   test('toasts carry their tone and sit in a permanent live region', async ({ page }) => {

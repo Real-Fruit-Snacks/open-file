@@ -1,4 +1,4 @@
-import { lazy, useEffect, useMemo } from 'react';
+import { lazy, useDeferredValue, useEffect, useMemo } from 'react';
 import { Link } from 'react-router';
 import { InstallBanner } from '@/app/InstallPrompt';
 import { Button, CardLink, LinkButton, Stat, Icon, type IconName } from '@/components/ui';
@@ -88,7 +88,9 @@ export default function HomePage() {
   const tourDismissed = progress.tourDismissed;
   const dismissTour = progress.dismissTour;
   // Someone who has started gets their day first; the introduction is for newcomers.
-  const returning = isReturningLearner(progress);
+  // When progress arrives while the page is open, from another tab or a sync, the introduction
+  // stays until the day's plan has loaded: React holds a deferred change back that long.
+  const returning = useDeferredValue(isReturningLearner(progress));
   const streak = useMemo(() => trainingStreak(progress.trainingDays), [progress.trainingDays]);
 
   useEffect(() => {
