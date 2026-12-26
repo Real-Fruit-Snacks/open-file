@@ -187,11 +187,12 @@ jobs:
           overwrite: true
 
   # The shards' blob reports merged into one HTML report (traces and screenshots of failures
-  # included), also when some failed; nothing to merge when the end-to-end tests did not run.
+  # included), also when some failed. A failed build has nothing to merge and fails here too: a
+  # skipped job would count as passed.
   e2e-report:
     name: End-to-end report
-    needs: e2e
-    if: ${{ !cancelled() && needs.e2e.result != 'skipped' }}
+    needs: [changes, e2e]
+    if: ${{ !cancelled() && needs.changes.outputs.code != 'false' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -320,8 +321,9 @@ jobs:
   # service that is down does not hold up a deploy.
   attest:
     name: Attest the offline copy
-    # Only a commit whose tests of the app all passed; pictures and speed are judged apart. The copy
-    # holds the Mac launcher too, which only launcher-macos tests on a Mac.
+    # Only a commit that passed the unit and browser tests and the tests of this copy; pictures,
+    # speed and the app under a sub-path are judged apart. The copy holds the Mac launcher too,
+    # which only launcher-macos tests on a Mac.
     needs: [quality, e2e, offline, launcher-macos]
     if: github.ref == 'refs/heads/main' && github.event_name == 'push'
     runs-on: ubuntu-latest
