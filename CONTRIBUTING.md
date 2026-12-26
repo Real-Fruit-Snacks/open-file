@@ -45,7 +45,8 @@ them locally, install them (`npx playwright install --with-deps firefox webkit`)
     serves it (`npm run preview:pages`), with a smoke test, a deep link and the 404 fallback;
   - the offline copy: the launcher's `gofmt` check, `go vet` and tests on Linux, Windows and macOS,
     then the copy packaged from the build (`npm run release:offline`), unzipped and tried in
-    Chromium with its own launcher (`npm run e2e:offline`).
+    Chromium with its own launcher (`npm run e2e:offline`). The copy does not wait for the macOS
+    tests, as a Mac runner can take long to come free; CI passes only once they have.
 
   A pull request that changes only documentation (Markdown, `docs/`, the issue and PR templates)
   skips the builds, the browsers and the audits. Pull requests and pushes test the launcher on

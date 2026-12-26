@@ -222,7 +222,7 @@ jobs:
           overwrite: true
 
   # The offline copy's launcher (launcher/, Go), on each system it ships for: what it does with
-  # ports, paths and consoles differs between them.
+  # ports, paths and consoles differs between them. macOS has a job of its own, below.
   launcher:
     name: Launcher (${{ matrix.os }})
     needs: changes
@@ -232,34 +232,26 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # The launcher ships for both Mac architectures. Keep Apple silicon on changes
-        # and use the Intel pool for nightly checks when arm64 capacity is scarce.
-        os:
-          - ubuntu-latest
-          - windows-latest
-          - ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && 'macos-26-intel' || 'macos-latest' }}
+        os: [ubuntu-latest, windows-latest]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
-      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7
-        with:
-          go-version-file: launcher/go.mod
-          # The newest patch release of that Go: they carry its security fixes.
-          check-latest: true
-          # The launcher has no dependencies to cache.
-          cache: false
+      - uses: ./.github/actions/launcher
 
-      - name: Format, vet and test
-        working-directory: launcher
-        shell: bash
-        run: |
-          unformatted=$(gofmt -l .)
-          if [ -n "$unformatted" ]; then
-            echo "Not formatted (run gofmt -w launcher): $unformatted"
-            exit 1
-          fi
-          go vet ./...
-          go test ./...
+  # GitHub's Mac runners can be busy for a long time. CI passes, and the site is deployed, only
+  # once this has passed; the offline copy, which is packaged on Linux, does not wait for it.
+  launcher-macos:
+    name: Launcher (macOS)
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    # The launcher ships for both Mac architectures. Keep Apple silicon on changes
+    # and use the Intel pool for nightly checks when arm64 capacity is scarce.
+    runs-on: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && 'macos-26-intel' || 'macos-latest' }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - uses: ./.github/actions/launcher
 
   # The offline copy a release attaches (scripts/package-offline.mjs): packaged from this build,
   # unzipped and tried in a browser with its own launcher.
